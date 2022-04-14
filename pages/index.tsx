@@ -1,76 +1,90 @@
-import { FC, FormEventHandler } from 'react';
+import { FC, useState } from 'react';
 import { GetServerSideProps } from 'next';
-import {
-  Block,
-  Link,
-  DataTable,
-  DataTableRow,
-  Input,
-  Steth,
-  Button,
-} from '@lidofinance/lido-ui';
+import { Block, Link, DataTable, DataTableRow } from '@lidofinance/lido-ui';
 import Head from 'next/head';
-import Wallet from 'components/wallet';
 import Section from 'components/section';
 import Layout from 'components/layout';
 import Faq from 'components/faq';
 import { FAQItem, getFaqList } from 'lib/faqList';
-import styled from 'styled-components';
-import { useContractSWR, useSTETHContractRPC } from '@lido-sdk/react';
+import Wallet from '../components/wallet';
+import Switch from '../components/Switch';
+import { FormStake, FormUnstake } from '../components/form';
+import { useConnection } from '../providers';
+import { useWallet } from '../providers/wallet';
 
 interface HomeProps {
   faqList: FAQItem[];
+  s: Array<{
+    AnnualPercentageRate: string;
+    TotalStakedWithLido: string;
+    Stakers: string;
+    bNearMarketCap: string;
+    id: string;
+  }>;
 }
 
-const InputWrapper = styled.div`
-  margin-bottom: ${({ theme }) => theme.spaceMap.md}px;
-`;
-
-const Home: FC<HomeProps> = ({ faqList }) => {
-  const handleSubmit: FormEventHandler<HTMLFormElement> | undefined = (e) => {
-    e.preventDefault();
-    alert('Submitted');
-  };
-
-  const contractRpc = useSTETHContractRPC();
-  const tokenName = useContractSWR({
-    contract: contractRpc,
-    method: 'name',
-  });
+const Home: FC<HomeProps> = ({ faqList, s }) => {
+  const { connectWallet } = useConnection();
+  const { connected, balance } = useWallet();
+  const [isUnstakeTabChecked, setUnstakeTabChecked] = useState(false);
 
   return (
-    <Layout
-      title="Lido Frontend Template"
-      subtitle="Develop Lido Apps without hassle"
-    >
+    <Layout title="Stake Near" subtitle="Develop Lido Apps without hassle">
       <Head>
-        <title>Lido | Frontend Template</title>
+        <title>Stake | Lido</title>
       </Head>
+
+      <Switch
+        checked={isUnstakeTabChecked}
+        onClick={() => setUnstakeTabChecked(!isUnstakeTabChecked)}
+        checkedLabel="Stake"
+        uncheckedLabel="Unstake"
+      />
+
       <Wallet />
+
       <Block>
-        <form action="" method="post" onSubmit={handleSubmit}>
-          <InputWrapper>
-            <Input
-              fullwidth
-              placeholder="0"
-              leftDecorator={<Steth />}
-              label="Token amount"
-            />
-          </InputWrapper>
-          <Button fullwidth type="submit">
-            Submit
-          </Button>
-        </form>
+        {isUnstakeTabChecked ? (
+          <FormUnstake connected={connected} connect={connectWallet} />
+        ) : (
+          <FormStake
+            connected={connected}
+            connect={connectWallet}
+            balance={balance}
+          />
+        )}
+
+        <DataTable>
+          <DataTableRow title="You will receive">0</DataTableRow>
+          <DataTableRow title="Exchange rate">0</DataTableRow>
+          <DataTableRow title="Transaction cost">0</DataTableRow>
+          <DataTableRow title="Staking rewards fee">10%</DataTableRow>
+        </DataTable>
       </Block>
-      <Section title="Data table" headerDecorator={<Link href="#">Link</Link>}>
+
+      <Section
+        title="Lido statistic"
+        headerDecorator={<Link href="#">Link</Link>}
+      >
         <Block>
           <DataTable>
-            <DataTableRow title="Token name" loading={tokenName.initialLoading}>
-              {tokenName.data}
+            <DataTableRow
+              title="Annual percentage rate
+"
+            >
+              {s[0].AnnualPercentageRate}
+            </DataTableRow>
+            <DataTableRow title="Total staked with Lido">
+              {s[0].TotalStakedWithLido}
+            </DataTableRow>
+            <DataTableRow title="Stakers">{s[0].Stakers}</DataTableRow>
+            <DataTableRow title="bNEAR market cap">
+              {s[0].bNearMarketCap}
             </DataTableRow>
           </DataTable>
         </Block>
       </Section>
+
       <Faq faqList={faqList} />
     </Layout>
   );
@@ -80,8 +94,27 @@ export default Home;
 
 export const getServerSideProps: GetServerSideProps<HomeProps> = async () => {
   // list of .md files from /faq/
-  const fileList = ['lido-frontend-template'];
+  const fileList = [
+    'what-is-lido-for-near',
+    'how-does-lido-work',
+    'what-is-liquid-staking',
+    'what-is-bnear',
+    'which-wallets-do-you-support',
+    'how-can-i-calculate-my-earnings',
+    'how-will-i-receive-rewards',
+    'how-do-i-unstake-my-bnear',
+    'how-long-will-it-take-to-unstake-bnear',
+    'how-is-lido-secure',
+    'what-are-the-risks-of-staking-whit-lido',
+    'is-there-a-fee-applied-by-lido',
+  ];
   const faqList = await getFaqList(fileList);
 
-  return { props: { faqList } };
+  // Mock api
+  const stats = await fetch(
+    'https://624c0f2744505084bc58b03c.mockapi.io/metrics',
+  );
+  const s = await stats.json();
+
+  return { props: { faqList, s } };
 };

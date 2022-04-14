@@ -7,6 +7,7 @@ import {
   HeaderActionsStyle,
 } from './headerStyles';
 import HeaderWallet from './headerWallet';
+import Navigation from '../Navigation';
 
 const Header: FC = () => (
   <HeaderStyle size="full" forwardedAs="header">
@@ -15,6 +16,7 @@ const Header: FC = () => (
         <LidoLogo />
       </Link>
     </HeaderLogoStyle>
+    <Navigation />
     <HeaderActionsStyle>
       <HeaderWallet />
     </HeaderActionsStyle>

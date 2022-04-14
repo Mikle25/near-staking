@@ -2,9 +2,10 @@ import { FC } from 'react';
 
 import ModalProvider from './modals';
 import ThemeProvider, { ThemeName } from './theme';
-import Web3Provider, { Web3ProviderProps } from './web3';
+import { WalletConnectProvider } from './connect';
+import WalletProvider from './wallet';
 
-type Props = Web3ProviderProps & {
+type Props = {
   cookiesAutoThemeScheme?: ThemeName;
   cookiesManualThemeScheme?: ThemeName;
 };
@@ -12,16 +13,18 @@ type Props = Web3ProviderProps & {
 const Providers: FC<Props> = ({
   cookiesAutoThemeScheme,
   cookiesManualThemeScheme,
-  config,
+  // config,
   children,
 }) => (
   <ThemeProvider
     cookiesAutoThemeScheme={cookiesAutoThemeScheme}
     cookiesManualThemeScheme={cookiesManualThemeScheme}
   >
-    <Web3Provider config={config}>
-      <ModalProvider>{children}</ModalProvider>
-    </Web3Provider>
+    <WalletConnectProvider>
+      <WalletProvider>
+        <ModalProvider>{children}</ModalProvider>
+      </WalletProvider>
+    </WalletConnectProvider>
   </ThemeProvider>
 );
 
@@ -29,4 +32,4 @@ export default Providers;
 
 export * from './modals';
 export * from './theme';
-export * from './web3';
+export * from './connect';

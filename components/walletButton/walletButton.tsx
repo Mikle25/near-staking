@@ -5,18 +5,16 @@ import {
   WalledButtonStyle,
   WalledButtonWrapperStyle,
   WalledButtonBalanceStyle,
-  WalledButtonLoaderStyle,
 } from './walletButtonStyles';
 import { useModal } from 'hooks';
-import { useEthereumBalance, useSDK } from '@lido-sdk/react';
 import FormatToken from 'components/formatToken';
 import { MODAL } from 'providers';
+import { useWallet } from '../../providers/wallet';
 
 const WalletButton: FC<ButtonProps> = (props) => {
   const { onClick, ...rest } = props;
   const { openModal } = useModal(MODAL.wallet);
-  const { account } = useSDK();
-  const { data: balance, initialLoading } = useEthereumBalance();
+  const { accountId, balance } = useWallet();
 
   return (
     <WalledButtonStyle
@@ -28,13 +26,9 @@ const WalletButton: FC<ButtonProps> = (props) => {
     >
       <WalledButtonWrapperStyle>
         <WalledButtonBalanceStyle>
-          {initialLoading ? (
-            <WalledButtonLoaderStyle />
-          ) : (
-            <FormatToken amount={balance} symbol="ETH" />
-          )}
+          <FormatToken symbol="NEAR" balance={balance.available} />
         </WalledButtonBalanceStyle>
-        <AddressBadge address={account} />
+        <AddressBadge address={accountId} />
       </WalledButtonWrapperStyle>
     </WalledButtonStyle>
   );

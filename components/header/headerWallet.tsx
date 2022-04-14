@@ -1,28 +1,20 @@
 import { FC } from 'react';
-import { useWeb3 } from '@lido-sdk/web3-react';
-import { useSDK } from '@lido-sdk/react';
 import WalletButton from 'components/walletButton';
 import WalletConnect from 'components/walletConnect';
 import ThemeToggler from 'components/themeToggler';
-import { HeaderWalletChainStyle } from './headerWalletStyles';
-import { CHAINS, getChainColor } from '@lido-sdk/constants';
+// import { HeaderWalletChainStyle } from './headerWalletStyles';
+import { useWallet } from '../../providers/wallet';
+import { NetworkName } from './headerStyles';
+import { useConnection } from '../../providers';
 
 const HeaderWallet: FC = () => {
-  const { active } = useWeb3();
-  const { chainId } = useSDK();
-
-  const chainName = CHAINS[chainId];
-  const testNet = chainId !== CHAINS.Mainnet;
-  const showNet = testNet && active;
+  const { connected } = useWallet();
+  const { networkId } = useConnection();
 
   return (
     <>
-      {showNet && (
-        <HeaderWalletChainStyle $color={getChainColor(chainId)}>
-          {chainName}
-        </HeaderWalletChainStyle>
-      )}
-      {active ? <WalletButton /> : <WalletConnect size="sm" />}
+      <NetworkName>{networkId}</NetworkName>
+      {connected ? <WalletButton /> : <WalletConnect size="sm" />}
       <ThemeToggler />
     </>
   );

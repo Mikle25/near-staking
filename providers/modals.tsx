@@ -1,7 +1,7 @@
 import { createContext, useMemo, useCallback, memo, useState, FC } from 'react';
 import { useThemeToggle } from 'hooks';
 import WalletModal from 'components/walletModal';
-import { WalletsModalForEth } from '@lidofinance/lido-ui-blocks';
+import WalletModalConnect from 'components/walletModalConnect';
 
 export type ModalContextValue = {
   openModal: (modal: MODAL) => void;
@@ -44,7 +44,7 @@ const ModalProvider: FC = ({ children }) => {
     <ModalContext.Provider value={value}>
       {children}
       <WalletModal open={active === MODAL.wallet} {...common} />
-      <WalletsModalForEth open={active === MODAL.connect} {...common} />
+      <WalletModalConnect open={active === MODAL.connect} {...common} />
     </ModalContext.Provider>
   );
 };

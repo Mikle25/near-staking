@@ -1,6 +1,10 @@
 import { AppProps } from 'next/app';
-import { EnvConfig } from 'providers';
 import { FC, ReactNode } from 'react';
+
+export type EnvConfig = {
+  defaultChain: string;
+  supportedChains: string;
+};
 
 export type ComponentProps<
   T extends keyof JSX.IntrinsicElements,

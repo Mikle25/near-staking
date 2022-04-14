@@ -25,3 +25,21 @@ export const HeaderActionsStyle = styled.div`
   flex-shrink: 1;
   overflow: hidden;
 `;
+
+export const HeaderWalletChainStyle = styled.span<{ $color: string }>`
+  margin-right: ${({ theme }) => theme.spaceMap.xl}px;
+  color: ${({ $color }) => $color};
+  line-height: 1.2em;
+`;
+
+export const NetworkName = styled.div`
+  margin-right: 16px;
+  font-size: 12px;
+  color: ${(props) => props.theme.colors.secondary};
+  display: flex;
+  align-items: center;
+
+  span {
+    width: max-content;
+  }
+`;

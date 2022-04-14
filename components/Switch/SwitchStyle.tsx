@@ -1,0 +1,44 @@
+import styled from 'styled-components';
+
+type TSwitch = {
+  checked: boolean;
+};
+
+const SwitchWrapper = styled.div`
+  width: 268px;
+  height: 44px;
+  background-color: rgba(192, 192, 192, 0.6);
+  border-radius: 20px;
+  position: relative;
+
+  :hover {
+    cursor: pointer;
+  }
+
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  margin: 30px auto;
+`;
+
+const Handle = styled.div<TSwitch>`
+  width: 132px;
+  height: 40px;
+  background-color: rgba(192, 192, 192, 0.9);
+  border-radius: 20px;
+  position: absolute;
+  left: ${(props) => (props.checked ? 'calc(100% - 134px)' : '2px')};
+  transition: left 0.3s ease;
+  top: 2px;
+  z-index: 1;
+`;
+
+const Label = styled.p<TSwitch>`
+  font-size: 14px;
+  z-index: 2;
+  margin: 0;
+  opacity: ${(props) => (props.checked ? 0.5 : 1)};
+  transition: opacity 0.3s ease;
+`;
+
+export { SwitchWrapper, Handle, Label };

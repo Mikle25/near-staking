@@ -21,7 +21,6 @@ const AppWrapper = (props: CustomAppProps): JSX.Element => {
 
   return (
     <Providers
-      config={config || {}}
       cookiesAutoThemeScheme={rest.pageProps.cookiesAutoThemeScheme}
       cookiesManualThemeScheme={rest.pageProps.cookiesManualThemeScheme}
     >

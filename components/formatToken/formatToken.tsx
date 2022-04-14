@@ -1,14 +1,12 @@
-import { FormatTokenComponent } from './types';
-import { formatBalance } from 'utils';
+import { formatYoctoNEARtoNear } from 'utils/helpers';
+import { IFormatToken } from './type';
 
-const FormatToken: FormatTokenComponent = (props) => {
-  const { amount, symbol, approx = false, ...rest } = props;
-  const prefix = !approx || amount?.isZero() ? '' : '≈ ';
+const FormatToken: IFormatToken = (props) => {
+  const { balance, symbol, ...rest } = props;
 
   return (
     <span {...rest}>
-      {prefix}
-      {formatBalance(amount)}&nbsp;{symbol}
+      {formatYoctoNEARtoNear(balance)}&nbsp;{symbol}
     </span>
   );
 };

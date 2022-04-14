@@ -7,8 +7,6 @@ import {
   Copy,
 } from '@lidofinance/lido-ui';
 import { Address } from '@lidofinance/address';
-import { useEtherscanOpen, useSDK } from '@lido-sdk/react';
-import { useConnectorInfo, useDisconnect } from '@lido-sdk/web3-react';
 import { useCopyToClipboard } from 'hooks';
 import { FC, useCallback } from 'react';
 import {
@@ -20,46 +18,38 @@ import {
   WalletModalAddressStyle,
   WalletModalActionsStyle,
 } from './walletModalStyles';
+import { useWallet } from '../../providers/wallet';
 
 const WalletModal: FC<ModalProps> = (props) => {
   const { onClose } = props;
-  const { account } = useSDK();
-  const { providerName } = useConnectorInfo();
-  const { disconnect } = useDisconnect();
+  const { accountId, disconnect } = useWallet();
 
   const handleDisconnect = useCallback(() => {
-    disconnect?.();
+    disconnect();
     onClose?.();
   }, [disconnect, onClose]);
 
-  const handleCopy = useCopyToClipboard(account ?? '');
-  const handleEtherscan = useEtherscanOpen(account ?? '', 'address');
+  const handleCopy = useCopyToClipboard(accountId ?? '');
 
   return (
     <Modal title="Account" {...props}>
       <WalletModalContentStyle>
         <WalletModalConnectedStyle>
-          {providerName && (
-            <WalletModalConnectorStyle>
-              Connected with {providerName}
-            </WalletModalConnectorStyle>
-          )}
+          <WalletModalConnectorStyle>Connected with</WalletModalConnectorStyle>
 
-          {disconnect && (
-            <WalletModalDisconnectStyle
-              size="xs"
-              variant="outlined"
-              onClick={handleDisconnect}
-            >
-              Disconnect
-            </WalletModalDisconnectStyle>
-          )}
+          <WalletModalDisconnectStyle
+            size="xs"
+            variant="outlined"
+            onClick={handleDisconnect}
+          >
+            Disconnect
+          </WalletModalDisconnectStyle>
         </WalletModalConnectedStyle>
 
         <WalletModalAccountStyle>
-          <Identicon address={account ?? ''} />
+          <Identicon address={accountId ?? ''} />
           <WalletModalAddressStyle>
-            <Address address={account ?? ''} symbols={6} />
+            <Address address={accountId ?? ''} symbols={6} />
           </WalletModalAddressStyle>
         </WalletModalAccountStyle>
 
@@ -72,12 +62,7 @@ const WalletModal: FC<ModalProps> = (props) => {
           >
             Copy address
           </ButtonIcon>
-          <ButtonIcon
-            onClick={handleEtherscan}
-            icon={<External />}
-            size="xs"
-            variant="ghost"
-          >
+          <ButtonIcon icon={<External />} size="xs" variant="ghost">
             View on Etherscan
           </ButtonIcon>
         </WalletModalActionsStyle>
