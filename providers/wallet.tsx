@@ -7,7 +7,6 @@ import {
   useState,
 } from 'react';
 import { useConnection } from './connect';
-// import { Contract } from 'near-api-js';
 
 export interface IBalance<T> {
   available: T;
@@ -21,6 +20,7 @@ interface IInitialState {
   balance: IBalance<string>;
   connected: boolean;
   disconnect: () => Promise<void>;
+  loading: boolean;
 }
 
 const initialState = {
@@ -32,20 +32,22 @@ const initialState = {
     stateStaked: '0',
     total: '0',
   },
+  loading: false,
 };
 
 const WalletContext = createContext({} as IInitialState);
 
 const WalletProvider: FC = ({ children }) => {
-  const { init } = useConnection();
+  const { initialNear } = useConnection();
   const [balance, setBalance] = useState(initialState.balance);
   const [accountId, setAccountId] = useState(initialState.accountId);
   const [connected, setConnected] = useState(initialState.connected);
+  const [loading, setLoading] = useState(initialState.connected);
 
   const disconnect = async () => {
-    const i = await init;
+    const { walletConnection } = await initialNear;
 
-    i.signOut();
+    walletConnection.signOut();
     setBalance({
       available: '0',
       staked: '0',
@@ -53,22 +55,28 @@ const WalletProvider: FC = ({ children }) => {
       total: '0',
     });
     setAccountId('');
-    setConnected(i.isSignedIn());
+    setConnected(walletConnection.isSignedIn());
   };
 
   useEffect(() => {
     (async () => {
-      const i = await init;
+      try {
+        setLoading(true);
+        const { walletConnection } = await initialNear;
 
-      if (!i.isSignedIn()) return;
+        if (!walletConnection.isSignedIn()) return;
 
-      const acc = i.account();
-      const balance = acc.getAccountBalance();
-      const b = await balance;
+        const acc = walletConnection.account();
+        const balance = await acc.getAccountBalance();
 
-      setConnected(i.isSignedIn());
-      setAccountId(acc.accountId);
-      setBalance(b);
+        setConnected(walletConnection.isSignedIn());
+        setAccountId(acc.accountId);
+        setBalance(balance);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoading(false);
+      }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -79,24 +87,10 @@ const WalletProvider: FC = ({ children }) => {
       balance,
       accountId,
       disconnect,
+      loading,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connected, balance, accountId]);
-
-  // // TODO Contract
-  // const initContract = async () => {
-  //   const i = await init;
-  //   const contract = await new Contract(i.account(), 'zda.testnet', {
-  //     viewMethods: ['get_num'],
-  //     changeMethods: ['increment', 'decrement'],
-  //   });
-  //   // await contract?.decrement();
-  //   console.log(await contract?.get_num());
-  //
-  //   return contract;
-  // };
-  //
-  // initContract();
+  }, [connected, balance, accountId, loading]);
 
   return (
     <WalletContext.Provider value={state}>{children}</WalletContext.Provider>

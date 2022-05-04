@@ -19,17 +19,19 @@ import {
   WalletModalActionsStyle,
 } from './walletModalStyles';
 import { useWallet } from '../../providers/wallet';
+import useExplorerNear from '../../hooks/useExplorerNear';
 
 const WalletModal: FC<ModalProps> = (props) => {
   const { onClose } = props;
   const { accountId, disconnect } = useWallet();
 
   const handleDisconnect = useCallback(() => {
-    disconnect();
+    disconnect?.();
     onClose?.();
   }, [disconnect, onClose]);
 
   const handleCopy = useCopyToClipboard(accountId ?? '');
+  const handleExplorerNear = useExplorerNear(accountId);
 
   return (
     <Modal title="Account" {...props}>
@@ -62,9 +64,11 @@ const WalletModal: FC<ModalProps> = (props) => {
           >
             Copy address
           </ButtonIcon>
-          <ButtonIcon icon={<External />} size="xs" variant="ghost">
-            View on Etherscan
-          </ButtonIcon>
+          <a href={handleExplorerNear} target="_blank" rel="noreferrer">
+            <ButtonIcon icon={<External />} size="xs" variant="ghost">
+              View on Near
+            </ButtonIcon>
+          </a>
         </WalletModalActionsStyle>
       </WalletModalContentStyle>
     </Modal>

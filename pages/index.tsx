@@ -1,4 +1,4 @@
-import { FC, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 import { GetServerSideProps } from 'next';
 import { Block, Link, DataTable, DataTableRow } from '@lidofinance/lido-ui';
 import Head from 'next/head';
@@ -11,22 +11,60 @@ import Switch from '../components/Switch';
 import { FormStake, FormUnstake } from '../components/form';
 import { useConnection } from '../providers';
 import { useWallet } from '../providers/wallet';
+import getConfig from 'next/config';
+import { toPercentage } from 'utils/helpers';
+
+interface IObjectKeys {
+  [key: string]: string | number;
+}
+
+interface Stats extends IObjectKeys {
+  AnnualPercentageRate: number;
+  TotalStakedWithLido: number;
+  Stakers: number;
+  bNearMarketCap: number;
+  id: number;
+}
 
 interface HomeProps {
   faqList: FAQItem[];
-  s: Array<{
-    AnnualPercentageRate: string;
-    TotalStakedWithLido: string;
-    Stakers: string;
-    bNearMarketCap: string;
-    id: string;
-  }>;
+  stats: Array<Stats>;
 }
 
-const Home: FC<HomeProps> = ({ faqList, s }) => {
+const list = [
+  { key: 'AnnualPercentageRate', title: 'Annual percentage rate' },
+  { key: 'TotalStakedWithLido', title: 'Total staked with Lido' },
+  { key: 'Stakers', title: 'Stakers' },
+  { key: 'bNearMarketCap', title: 'bNEAR market cap' },
+];
+
+const Home: FC<HomeProps> = ({ faqList, stats }) => {
   const { connectWallet } = useConnection();
   const { connected, balance } = useWallet();
   const [isUnstakeTabChecked, setUnstakeTabChecked] = useState(false);
+
+  //Refactor
+  const statistic = useMemo(() => {
+    const format = (item: string) => {
+      switch (item) {
+        case 'AnnualPercentageRate':
+          return (
+            <span style={{ color: 'green' }}>
+              {toPercentage(stats[0][item])}
+            </span>
+          );
+        default:
+          return stats[0][item];
+      }
+    };
+
+    return list.map((elem) => ({
+      key: elem.key,
+      title: elem.title,
+      value: format(elem.key),
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <Layout title="Stake Near" subtitle="Develop Lido Apps without hassle">
@@ -53,13 +91,6 @@ const Home: FC<HomeProps> = ({ faqList, s }) => {
             balance={balance}
           />
         )}
-
-        <DataTable>
-          <DataTableRow title="You will receive">0</DataTableRow>
-          <DataTableRow title="Exchange rate">0</DataTableRow>
-          <DataTableRow title="Transaction cost">0</DataTableRow>
-          <DataTableRow title="Staking rewards fee">10%</DataTableRow>
-        </DataTable>
       </Block>
 
       <Section
@@ -68,20 +99,25 @@ const Home: FC<HomeProps> = ({ faqList, s }) => {
       >
         <Block>
           <DataTable>
-            <DataTableRow
-              title="Annual percentage rate
-"
-            >
-              {s[0].AnnualPercentageRate}
-            </DataTableRow>
-            <DataTableRow title="Total staked with Lido">
-              {s[0].TotalStakedWithLido}
-            </DataTableRow>
-            <DataTableRow title="Stakers">{s[0].Stakers}</DataTableRow>
-            <DataTableRow title="bNEAR market cap">
-              {s[0].bNearMarketCap}
-            </DataTableRow>
+            {statistic.map((elem) => (
+              <DataTableRow key={elem.key} title={elem.title}>
+                {elem.value}
+              </DataTableRow>
+            ))}
           </DataTable>
+
+          {/*<DataTable>*/}
+          {/*  <DataTableRow title="Annual percentage rate">*/}
+          {/*    {stats[0].AnnualPercentageRate}*/}
+          {/*  </DataTableRow>*/}
+          {/*  <DataTableRow title="Total staked with Lido">*/}
+          {/*    {stats[0].TotalStakedWithLido}*/}
+          {/*  </DataTableRow>*/}
+          {/*  <DataTableRow title="Stakers">{stats[0].Stakers}</DataTableRow>*/}
+          {/*  <DataTableRow title="bNEAR market cap">*/}
+          {/*    {stats[0].bNearMarketCap}*/}
+          {/*  </DataTableRow>*/}
+          {/*</DataTable>*/}
         </Block>
       </Section>
 
@@ -110,11 +146,12 @@ export const getServerSideProps: GetServerSideProps<HomeProps> = async () => {
   ];
   const faqList = await getFaqList(fileList);
 
-  // Mock api
-  const stats = await fetch(
-    'https://624c0f2744505084bc58b03c.mockapi.io/metrics',
-  );
-  const s = await stats.json();
+  const { serverRuntimeConfig } = getConfig();
+  const { apiStats } = serverRuntimeConfig;
 
-  return { props: { faqList, s } };
+  // Mock api
+  const resp = await fetch(`${apiStats}/metrics`);
+  const stats = await resp.json();
+
+  return { props: { faqList, stats } };
 };

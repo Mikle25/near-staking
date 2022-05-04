@@ -10,13 +10,14 @@ import { WalletComponent } from './types';
 import { useWallet } from '../../providers/wallet';
 
 const Wallet: WalletComponent = (props) => {
-  const { accountId, balance } = useWallet();
+  const { accountId, balance, loading } = useWallet();
 
   return (
     <WalletCard {...props}>
       <WalletCardRow>
         <WalletCardBalance
           title="Near balance"
+          loading={loading}
           value={<FormatToken balance={balance.available} symbol="NEAR" />}
         />
         <WalletCardAccount account={accountId} />

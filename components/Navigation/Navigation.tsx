@@ -1,5 +1,5 @@
 import { Stake } from '@lidofinance/lido-ui';
-import { ReactComponent as DefiIcon } from 'assets/icons/defi.svg';
+// import { ReactComponent as DefiIcon } from 'assets/icons/defi.svg';
 import { useRouter } from 'next/router';
 import NextLink from 'next/link';
 import { FC } from 'react';
@@ -12,11 +12,11 @@ const getRoutes = () => {
       path: '/',
       icon: <Stake />,
     },
-    {
-      name: 'Defi',
-      path: '/defi',
-      icon: <DefiIcon />,
-    },
+    // {
+    //   name: 'Defi',
+    //   path: '/defi',
+    //   icon: <DefiIcon />,
+    // },
   ];
 };
 

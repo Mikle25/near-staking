@@ -9,8 +9,8 @@ import NearWallet from '../../assets/icons/near.svg';
 const WalletModalConnect: FC<ModalProps> = (props) => {
   const { connectWallet } = useConnection();
 
-  const [checked, setChecked] = useLocalStorage(
-    'chlido-terms-agreeecked',
+  const { storedValue: checked, setValue: setChecked } = useLocalStorage(
+    'checked',
     false,
   );
 

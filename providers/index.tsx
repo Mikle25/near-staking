@@ -4,8 +4,10 @@ import ModalProvider from './modals';
 import ThemeProvider, { ThemeName } from './theme';
 import { WalletConnectProvider } from './connect';
 import WalletProvider from './wallet';
+import { EnvConfig } from '../types';
 
 type Props = {
+  config: EnvConfig;
   cookiesAutoThemeScheme?: ThemeName;
   cookiesManualThemeScheme?: ThemeName;
 };
@@ -13,14 +15,14 @@ type Props = {
 const Providers: FC<Props> = ({
   cookiesAutoThemeScheme,
   cookiesManualThemeScheme,
-  // config,
+  config,
   children,
 }) => (
   <ThemeProvider
     cookiesAutoThemeScheme={cookiesAutoThemeScheme}
     cookiesManualThemeScheme={cookiesManualThemeScheme}
   >
-    <WalletConnectProvider>
+    <WalletConnectProvider config={config}>
       <WalletProvider>
         <ModalProvider>{children}</ModalProvider>
       </WalletProvider>

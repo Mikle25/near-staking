@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 const useLocalStorage = (
   key: string,
   initialValue: boolean,
-): Array<{ storedValue: boolean; setValue: () => void }> => {
+): { storedValue: boolean; setValue: <T>(value: T) => void } => {
   // Get from local storage then
   // parse stored json or return initialValue
   const readValue = () => {
@@ -62,6 +62,6 @@ const useLocalStorage = (
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return [storedValue, setValue];
+  return { storedValue, setValue };
 };
 export default useLocalStorage;

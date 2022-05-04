@@ -1,0 +1,4 @@
+const SYMBOL_NEAR = 'NEAR';
+const SYMBOL_EX_NEAR = 'stNEAR';
+
+export { SYMBOL_NEAR, SYMBOL_EX_NEAR };

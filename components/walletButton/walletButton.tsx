@@ -10,6 +10,7 @@ import { useModal } from 'hooks';
 import FormatToken from 'components/formatToken';
 import { MODAL } from 'providers';
 import { useWallet } from '../../providers/wallet';
+import { SYMBOL_NEAR } from '../../config/symbolChain';
 
 const WalletButton: FC<ButtonProps> = (props) => {
   const { onClick, ...rest } = props;
@@ -26,7 +27,7 @@ const WalletButton: FC<ButtonProps> = (props) => {
     >
       <WalledButtonWrapperStyle>
         <WalledButtonBalanceStyle>
-          <FormatToken symbol="NEAR" balance={balance.available} />
+          <FormatToken symbol={SYMBOL_NEAR} balance={balance.available} />
         </WalledButtonBalanceStyle>
         <AddressBadge address={accountId} />
       </WalledButtonWrapperStyle>

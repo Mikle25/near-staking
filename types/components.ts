@@ -2,8 +2,9 @@ import { AppProps } from 'next/app';
 import { FC, ReactNode } from 'react';
 
 export type EnvConfig = {
-  defaultChain: string;
-  supportedChains: string;
+  networkChain: string;
+  // supportedChains: string;
+  contractId: string;
 };
 
 export type ComponentProps<

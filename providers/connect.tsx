@@ -6,66 +6,78 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import { connect, keyStores, WalletConnection, utils } from 'near-api-js';
-import getConfig from './config';
+import {
+  connect,
+  keyStores,
+  WalletConnection,
+  Contract,
+  Near,
+} from 'near-api-js';
+import nearConfig, { INearConfig } from './config';
+import { EnvConfig } from '../types';
+import { Options } from './contractOptions';
 
 interface IInitialState {
   networkId: string;
   connectWallet: () => Promise<void>;
-  sendTokens: (amount: string) => Promise<void>;
-  init: Promise<WalletConnection>;
+  initialNear: Promise<{
+    near: Near;
+    contract: Contract;
+    walletConnection: WalletConnection;
+    contract_id: string;
+    configNear: INearConfig;
+  }>;
 }
+
+export type WalletProviderProps = { config: EnvConfig };
 
 const WalletConnectContext = createContext({} as IInitialState);
 
-export const WalletConnectProvider: FC = ({ children }) => {
+export const WalletConnectProvider: FC<WalletProviderProps> = ({
+  children,
+  config,
+}) => {
   const [networkId, setNetworkId] = useState('');
-  const config = getConfig(process.env.NODE_ENV || 'testnet');
 
-  const connectProvider = useMemo(async () => {
-    return await connect({
-      keyStore: new keyStores.BrowserLocalStorageKeyStore(),
-      ...config,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // TODO Contract
+  const initialNear = useMemo(async () => {
+    const configNear = nearConfig(config.networkChain);
+    configNear.keyStore = new keyStores.BrowserLocalStorageKeyStore();
 
-  const init = useMemo(async () => {
-    const near = await connectProvider;
+    const near = await connect(configNear);
 
     setNetworkId(near.connection.networkId);
 
-    return new WalletConnection(near, 'my-app');
+    const walletConnection = new WalletConnection(near, 'near-app');
 
+    const contract = new Contract(
+      walletConnection.account(),
+      config.contractId,
+      Options,
+    );
+
+    return {
+      near,
+      contract,
+      walletConnection,
+      contract_id: config.contractId,
+      configNear,
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const connectWallet = useCallback(async () => {
-    const i = await init;
+    const { walletConnection } = await initialNear;
 
-    await i.requestSignIn();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const sendTokens = useCallback(async (amount) => {
-    const i = await init;
-
-    const acc = i.account();
-
-    await acc.sendMoney(
-      'mikle-test.testnet',
-      utils.format.parseNearAmount(amount),
-    );
+    await walletConnection.requestSignIn();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const stateValue = useMemo((): IInitialState => {
     return {
+      initialNear,
       connectWallet,
-      sendTokens,
-      init,
       networkId,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

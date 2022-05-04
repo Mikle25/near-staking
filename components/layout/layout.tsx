@@ -13,7 +13,7 @@ const Layout: FC<LayoutProps> = (props) => {
   return (
     <>
       <Head>
-        <meta name="description" content="Lido Template" />
+        <meta name="description" content="Lido Near" />
       </Head>
       <Header />
       <Main>

@@ -4,7 +4,7 @@ import WalletConnect from 'components/walletConnect';
 import ThemeToggler from 'components/themeToggler';
 // import { HeaderWalletChainStyle } from './headerWalletStyles';
 import { useWallet } from '../../providers/wallet';
-import { NetworkName } from './headerStyles';
+import { DotNetwork, NetworkName } from './headerStyles';
 import { useConnection } from '../../providers';
 
 const HeaderWallet: FC = () => {
@@ -13,7 +13,10 @@ const HeaderWallet: FC = () => {
 
   return (
     <>
-      <NetworkName>{networkId}</NetworkName>
+      <NetworkName>
+        <DotNetwork />
+        <span>{networkId}</span>
+      </NetworkName>
       {connected ? <WalletButton /> : <WalletConnect size="sm" />}
       <ThemeToggler />
     </>

@@ -1,11 +1,8 @@
 import { NearConfig } from 'near-api-js/lib/near';
 
-interface INearConfig extends NearConfig {
-  CONTRACT_NAME: string;
+export interface INearConfig extends NearConfig {
+  explorerUrl: string;
 }
-
-const CONTRACT_NAME =
-  process.env.CONTRACT_NAME || 'wallet-example'; /* TODO: fill this in! */
 
 const getConfig = (network: string): INearConfig => {
   switch (network) {
@@ -15,8 +12,8 @@ const getConfig = (network: string): INearConfig => {
         networkId: 'mainnet',
         nodeUrl: 'https://rpc.mainnet.near.org',
         walletUrl: 'https://wallet.near.org',
-        CONTRACT_NAME,
         helperUrl: 'https://helper.mainnet.near.org',
+        explorerUrl: 'https://explorer.near.org',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
@@ -29,8 +26,8 @@ const getConfig = (network: string): INearConfig => {
         nodeUrl: 'https://rpc.testnet.near.org',
         walletUrl: 'https://wallet.testnet.near.org',
         helperUrl: 'https://helper.testnet.near.org',
-        CONTRACT_NAME,
-        // explorerUrl: 'https://explorer.testnet.near.org',
+        // CONTRACT_NAME,
+        explorerUrl: 'https://explorer.testnet.near.org',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
@@ -42,8 +39,8 @@ const getConfig = (network: string): INearConfig => {
         nodeUrl: 'https://rpc.testnet.near.org',
         walletUrl: 'https://wallet.testnet.near.org',
         helperUrl: 'https://helper.testnet.near.org',
-        CONTRACT_NAME,
-        // explorerUrl: 'https://explorer.testnet.near.org',
+        // CONTRACT_NAME,
+        explorerUrl: 'https://explorer.testnet.near.org',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',

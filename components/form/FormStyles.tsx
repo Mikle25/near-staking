@@ -1,8 +1,10 @@
 import styled from 'styled-components';
-import { Input } from '@lidofinance/lido-ui';
+import { Box, Input } from '@lidofinance/lido-ui';
 
 const FormWrapper = styled.div`
-  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 `;
 
 const Header = styled.h3`
@@ -19,4 +21,11 @@ const CustomInput = styled(Input)`
   z-index: 10;
 `;
 
-export { Header, InputWrapper, CustomInput, FormWrapper };
+const InfoPanel = styled(Box)`
+  padding: 20px;
+  border-radius: 10px;
+  background-color: #fffae0;
+  color: #273852;
+`;
+
+export { Header, InputWrapper, CustomInput, FormWrapper, InfoPanel };
