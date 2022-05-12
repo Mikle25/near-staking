@@ -7,12 +7,15 @@ import { useInput } from '../../hooks';
 import { utils } from 'near-api-js';
 import { toPrecision } from '../../utils/helpers';
 import { SYMBOL_EX_NEAR } from '../../config/symbolChain';
+import useContract from '../../hooks/useContract';
 
 export const FormStake: TFormStake = (props) => {
   const { connected, connect, balance } = props;
+  const { testSend } = useContract();
 
-  const submit = useCallback(async () => {
-    // await methods.stake(amount);
+  const submit = useCallback(async ({ amount }) => {
+    // await unstake(amount);
+    await testSend(amount);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

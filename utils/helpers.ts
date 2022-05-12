@@ -14,7 +14,7 @@ const formatNearToYoctoNEAR = (value = '0'): string | null => {
   return utils.format.parseNearAmount(value);
 };
 
-const toPercentage = (value = 0): string => {
+const toPercentage = (value = '0'): string => {
   if (!value) return '0 %';
 
   return `${value} %`;

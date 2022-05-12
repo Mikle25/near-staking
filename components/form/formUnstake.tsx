@@ -1,14 +1,10 @@
-import {
-  Button,
-  DataTable,
-  DataTableRow,
-  Input,
-  Steth,
-} from '@lidofinance/lido-ui';
+import { Button, DataTable, DataTableRow, Input } from '@lidofinance/lido-ui';
 import React, { FormEventHandler } from 'react';
 import { FormWrapper, Header, InfoPanel, InputWrapper } from './FormStyles';
 import { TFormUnstake } from './types';
 import MaxButton from '../maxButton';
+import { TokenIcon } from '../tokenIcon/tokenIcon';
+import stNear from '../../assets/icons/stNear.svg';
 
 export const FormUnstake: TFormUnstake = (props) => {
   const { connected, connect } = props;
@@ -28,7 +24,7 @@ export const FormUnstake: TFormUnstake = (props) => {
               fullwidth
               placeholder="0"
               rightDecorator={<MaxButton />}
-              leftDecorator={<Steth />}
+              leftDecorator={<TokenIcon icon={stNear} alt={'token'} />}
               label="Token amount"
             />
           </InputWrapper>

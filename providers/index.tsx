@@ -5,6 +5,7 @@ import ThemeProvider, { ThemeName } from './theme';
 import { WalletConnectProvider } from './connect';
 import WalletProvider from './wallet';
 import { EnvConfig } from '../types';
+import { StatisticProvider } from './stats';
 
 type Props = {
   config: EnvConfig;
@@ -23,9 +24,11 @@ const Providers: FC<Props> = ({
     cookiesManualThemeScheme={cookiesManualThemeScheme}
   >
     <WalletConnectProvider config={config}>
-      <WalletProvider>
-        <ModalProvider>{children}</ModalProvider>
-      </WalletProvider>
+      <StatisticProvider config={config}>
+        <WalletProvider>
+          <ModalProvider>{children}</ModalProvider>
+        </WalletProvider>
+      </StatisticProvider>
     </WalletConnectProvider>
   </ThemeProvider>
 );

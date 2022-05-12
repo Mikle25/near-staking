@@ -1,6 +1,6 @@
 import React from 'react';
-import { SwitchWrapper, Handle, Label } from './SwitchStyle';
 import { Component } from 'types';
+import { SwitchWrapper, Handle, Label } from './SwitchStyle';
 
 export type TSwitch = Component<
   'section',

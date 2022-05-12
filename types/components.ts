@@ -3,7 +3,7 @@ import { FC, ReactNode } from 'react';
 
 export type EnvConfig = {
   networkChain: string;
-  // supportedChains: string;
+  apiStats: string;
   contractId: string;
 };
 

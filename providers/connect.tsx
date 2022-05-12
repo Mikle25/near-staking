@@ -15,7 +15,7 @@ import {
 } from 'near-api-js';
 import nearConfig, { INearConfig } from './config';
 import { EnvConfig } from '../types';
-import { Options } from './contractOptions';
+import { methodOptions } from './contractOptions';
 
 interface IInitialState {
   networkId: string;
@@ -39,7 +39,7 @@ export const WalletConnectProvider: FC<WalletProviderProps> = ({
 }) => {
   const [networkId, setNetworkId] = useState('');
 
-  // TODO Contract
+  // TODO Initialise near
   const initialNear = useMemo(async () => {
     const configNear = nearConfig(config.networkChain);
     configNear.keyStore = new keyStores.BrowserLocalStorageKeyStore();
@@ -53,7 +53,7 @@ export const WalletConnectProvider: FC<WalletProviderProps> = ({
     const contract = new Contract(
       walletConnection.account(),
       config.contractId,
-      Options,
+      methodOptions,
     );
 
     return {

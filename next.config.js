@@ -38,13 +38,13 @@ module.exports = {
   },
   serverRuntimeConfig: {
     basePath,
-    apiStats,
     // cspTrustedHosts,
     // cspReportOnly,
     // cspReportUri,
   },
   publicRuntimeConfig: {
     networkChain,
+    apiStats,
     // defaultChain,
     // supportedChains,
     contractId,

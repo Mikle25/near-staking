@@ -7,7 +7,7 @@ import {
   HeaderActionsStyle,
 } from './headerStyles';
 import HeaderWallet from './headerWallet';
-import Navigation from '../Navigation';
+import Navigation from '../navigation';
 
 const Header: FC = () => (
   <HeaderStyle size="full" forwardedAs="header">

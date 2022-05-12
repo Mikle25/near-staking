@@ -7,7 +7,7 @@ type TSwitch = {
 const SwitchWrapper = styled.div`
   width: 268px;
   height: 44px;
-  background-color: rgba(192, 192, 192, 0.6);
+  background-color: ${({ theme }) => theme.colors.backgroundDarken};
   border-radius: 20px;
   position: relative;
 
@@ -24,7 +24,7 @@ const SwitchWrapper = styled.div`
 const Handle = styled.div<TSwitch>`
   width: 132px;
   height: 40px;
-  background-color: rgba(192, 192, 192, 0.9);
+  background-color: ${({ theme }) => theme.colors.foreground};
   border-radius: 20px;
   position: absolute;
   left: ${(props) => (props.checked ? 'calc(100% - 134px)' : '2px')};
