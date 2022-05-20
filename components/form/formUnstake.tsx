@@ -1,16 +1,35 @@
 import { Button, DataTable, DataTableRow, Input } from '@lidofinance/lido-ui';
-import React, { FormEventHandler } from 'react';
+import React, { useCallback } from 'react';
 import { FormWrapper, Header, InfoPanel, InputWrapper } from './FormStyles';
 import { TFormUnstake } from './types';
 import MaxButton from '../maxButton';
 import { TokenIcon } from '../tokenIcon/tokenIcon';
 import stNear from '../../assets/icons/stNear.svg';
+import useContract from '../../hooks/useContract';
+import { useInput } from '../../hooks';
+import { utils } from 'near-api-js';
 
 export const FormUnstake: TFormUnstake = (props) => {
   const { connected, connect } = props;
-  const handleSubmit: FormEventHandler<HTMLFormElement> | undefined = (e) => {
-    e.preventDefault();
-    alert('Submitted');
+  const { unstake } = useContract();
+
+  const submit = useCallback(async ({ amount }) => {
+    await unstake(amount);
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const { values, errors, handleChange, handleSubmit, setValues } = useInput({
+    balance: '23243243542345353242343233',
+    walletConnected: connected,
+    onSubmit: submit,
+    initialValues: {
+      amount: '',
+    },
+  });
+
+  const onMax = () => {
+    setValues({ amount: utils.format.formatNearAmount('2234324323423423423') });
   };
 
   return (
@@ -18,14 +37,18 @@ export const FormUnstake: TFormUnstake = (props) => {
       <Header>Unstake</Header>
 
       <FormWrapper>
-        <form action="" method="post" onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit}>
           <InputWrapper>
             <Input
+              name="amount"
               fullwidth
-              placeholder="0"
-              rightDecorator={<MaxButton />}
+              rightDecorator={<MaxButton onClick={onMax} />}
               leftDecorator={<TokenIcon icon={stNear} alt={'token'} />}
+              value={values.amount}
+              onChange={handleChange}
               label="Token amount"
+              placeholder="0"
+              error={errors.amount}
             />
           </InputWrapper>
 

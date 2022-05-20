@@ -11,11 +11,10 @@ import useContract from '../../hooks/useContract';
 
 export const FormStake: TFormStake = (props) => {
   const { connected, connect, balance } = props;
-  const { testSend } = useContract();
+  const { stake } = useContract();
 
   const submit = useCallback(async ({ amount }) => {
-    // await unstake(amount);
-    await testSend(amount);
+    await stake(amount);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

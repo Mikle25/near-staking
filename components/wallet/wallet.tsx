@@ -4,10 +4,11 @@ import {
   WalletCardRow,
   WalletCardAccount,
 } from 'components/walletCard';
-// import { Divider } from '@lidofinance/lido-ui';
+import { Divider, Text } from '@lidofinance/lido-ui';
 import FormatToken from 'components/formatToken';
 import { WalletComponent } from './types';
 import { useWallet } from '../../providers/wallet';
+import { SYMBOL_NEAR, SYMBOL_EX_NEAR } from '../../config/symbolChain';
 
 const Wallet: WalletComponent = (props) => {
   const { accountId, balance, loading } = useWallet();
@@ -16,37 +17,52 @@ const Wallet: WalletComponent = (props) => {
     <WalletCard {...props}>
       <WalletCardRow>
         <WalletCardBalance
-          title="Near balance"
+          title={`${SYMBOL_NEAR} balance`}
           loading={loading}
-          value={<FormatToken balance={balance.available} symbol="NEAR" />}
+          value={
+            <FormatToken balance={balance.available} symbol={SYMBOL_NEAR} />
+          }
         />
         <WalletCardAccount account={accountId} />
       </WalletCardRow>
-      {/*<Divider />*/}
-      {/*<WalletCardRow>*/}
-      {/*  <WalletCardBalance*/}
-      {/*    small*/}
-      {/*    title="Token balance"*/}
-      {/*    loading={steth.initialLoading}*/}
-      {/*    value={*/}
-      {/*      <>*/}
-      {/*        <FormatToken balance={balance.data} symbol="stETH" />*/}
-      {/*        <TokenToWallet address={stethAddress} />*/}
-      {/*      </>*/}
-      {/*    }*/}
-      {/*  />*/}
-      {/*  <WalletCardBalance*/}
-      {/*    small*/}
-      {/*    title="Token balance"*/}
-      {/*    loading={wsteth.initialLoading}*/}
-      {/*    value={*/}
-      {/*      <>*/}
-      {/*        <FormatToken amount={wsteth.data} symbol="wstETH" />*/}
-      {/*        <TokenToWallet address={wstethAddress} />*/}
-      {/*      </>*/}
-      {/*    }*/}
-      {/*  />*/}
-      {/*</WalletCardRow>*/}
+
+      <Divider />
+
+      <WalletCardRow>
+        <WalletCardBalance
+          small
+          title={`${SYMBOL_EX_NEAR} balance`}
+          loading={false}
+          value={
+            <FormatToken
+              balance={'100000000000000000000000000'}
+              symbol={SYMBOL_EX_NEAR}
+            />
+          }
+        />
+
+        <WalletCardBalance
+          title={'APY'}
+          value={
+            <>
+              <Text style={{ color: '#53BA95' }} size="xs">
+                {`4%`}
+              </Text>
+            </>
+          }
+        />
+        {/*<WalletCardBalance*/}
+        {/*  small*/}
+        {/*  title="Token balance"*/}
+        {/*  loading={wsteth.initialLoading}*/}
+        {/*  value={*/}
+        {/*    <>*/}
+        {/*      <FormatToken amount={wsteth.data} symbol="wstETH" />*/}
+        {/*      <TokenToWallet address={wstethAddress} />*/}
+        {/*    </>*/}
+        {/*  }*/}
+        {/*/>*/}
+      </WalletCardRow>
     </WalletCard>
   );
 };

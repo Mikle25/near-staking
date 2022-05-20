@@ -4,7 +4,7 @@ const toPrecision = (value: number | string): number =>
   Math.floor(+value * 10 ** 4) / 10 ** 4;
 
 const formatYoctoNEARtoNear = (value = '0'): string => {
-  if (!value) return '0';
+  if (!isFinite(+value)) return '0';
 
   return String(toPrecision(utils.format.formatNearAmount(value)));
 };

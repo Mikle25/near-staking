@@ -17,12 +17,22 @@ import nearConfig, { INearConfig } from './config';
 import { EnvConfig } from '../types';
 import { methodOptions } from './contractOptions';
 
+interface ContractMethods extends Contract {
+  unstake: <T>(body: T) => void;
+  deposit_and_stake: (
+    arg: { amount?: string | null },
+    gas?: string | null,
+    amount?: string | null,
+  ) => void;
+  get_account: <T>(body: T) => void;
+}
+
 interface IInitialState {
   networkId: string;
   connectWallet: () => Promise<void>;
   initialNear: Promise<{
     near: Near;
-    contract: Contract;
+    contract: Partial<ContractMethods>;
     walletConnection: WalletConnection;
     contract_id: string;
     configNear: INearConfig;
