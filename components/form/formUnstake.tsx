@@ -66,7 +66,7 @@ export const FormUnstake: TFormUnstake = (props) => {
         <DataTable>
           <DataTableRow title="You will receive">0</DataTableRow>
           <DataTableRow title="Exchange rate">0</DataTableRow>
-          <DataTableRow title="Transaction cost">0</DataTableRow>
+          {/*<DataTableRow title="Transaction cost">0</DataTableRow>*/}
           <DataTableRow title="Staking rewards fee">10%</DataTableRow>
         </DataTable>
 

@@ -26,7 +26,6 @@ const getConfig = (network: string): INearConfig => {
         nodeUrl: 'https://rpc.testnet.near.org',
         walletUrl: 'https://wallet.testnet.near.org',
         helperUrl: 'https://helper.testnet.near.org',
-        // CONTRACT_NAME,
         explorerUrl: 'https://explorer.testnet.near.org',
         headers: {
           'Content-Type': 'application/json',
@@ -39,7 +38,6 @@ const getConfig = (network: string): INearConfig => {
         nodeUrl: 'https://rpc.testnet.near.org',
         walletUrl: 'https://wallet.testnet.near.org',
         helperUrl: 'https://helper.testnet.near.org',
-        // CONTRACT_NAME,
         explorerUrl: 'https://explorer.testnet.near.org',
         headers: {
           'Content-Type': 'application/json',

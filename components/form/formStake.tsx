@@ -66,7 +66,7 @@ export const FormStake: TFormStake = (props) => {
             &#8776; {toPrecision(values.amount / 0.9) || '0.0'} {SYMBOL_EX_NEAR}
           </DataTableRow>
           <DataTableRow title="Exchange rate">0</DataTableRow>
-          <DataTableRow title="Transaction cost">0.00001 Near</DataTableRow>
+          {/*<DataTableRow title="Transaction cost">0.00001 Near</DataTableRow>*/}
           <DataTableRow title="Staking rewards fee">10%</DataTableRow>
         </DataTable>
       </FormWrapper>

@@ -5,7 +5,6 @@ import { useCallback } from 'react';
 interface UseContractMethods {
   stake: (value: string) => void;
   unstake: (value: string) => void;
-  // testSend: (value: string) => void;
   withdrawAll: () => void;
 }
 
