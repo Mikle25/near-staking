@@ -11,7 +11,7 @@ import { useWallet } from '../../providers/wallet';
 import { SYMBOL_NEAR, SYMBOL_EX_NEAR } from '../../config/symbolChain';
 
 const Wallet: WalletComponent = (props) => {
-  const { accountId, balance, loading } = useWallet();
+  const { accountId, balance, loading, balanceStNear } = useWallet();
 
   return (
     <WalletCard {...props}>
@@ -34,10 +34,7 @@ const Wallet: WalletComponent = (props) => {
           title={`${SYMBOL_EX_NEAR} balance`}
           loading={false}
           value={
-            <FormatToken
-              balance={'100000000000000000000000000'}
-              symbol={SYMBOL_EX_NEAR}
-            />
+            <FormatToken balance={balanceStNear} symbol={SYMBOL_EX_NEAR} />
           }
         />
 

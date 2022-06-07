@@ -5,16 +5,16 @@ import { useCallback } from 'react';
 interface UseContractMethods {
   stake: (value: string) => void;
   unstake: (value: string) => void;
-  withdrawAll: () => void;
+  withdraw: (value: string) => void;
 }
 
 const useContract = (): UseContractMethods => {
   const { initialNear } = useConnection();
 
   const stake = useCallback(async (value: string) => {
-    const { contract } = await initialNear;
+    const { contract } = await initialNear();
 
-    await contract.deposit_and_stake?.(
+    await contract.deposit?.(
       {
         amount: utils.format.parseNearAmount(value),
       },
@@ -34,7 +34,7 @@ const useContract = (): UseContractMethods => {
   }, []);
 
   const unstake = useCallback(async (value: string) => {
-    const { contract } = await initialNear;
+    const { contract } = await initialNear();
 
     await contract.unstake?.({ amount: utils.format.parseNearAmount(value) });
 
@@ -48,16 +48,20 @@ const useContract = (): UseContractMethods => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const withdrawAll = useCallback(async () => {
-    const { walletConnection, contract_id } = await initialNear;
-    const acc = walletConnection.account();
+  const withdraw = useCallback(async (value: string) => {
+    const { contract } = await initialNear();
 
-    await acc.functionCall({
-      contractId: contract_id,
-      methodName: 'withdraw_all',
-      args: {},
-      gas: DEFAULT_FUNCTION_CALL_GAS,
-    });
+    await contract.withdraw?.(
+      { yocto_token_amount: utils.format.parseNearAmount(value) },
+      DEFAULT_FUNCTION_CALL_GAS,
+    );
+
+    // await acc.functionCall({
+    //   contractId: contract_id,
+    //   methodName: 'withdraw',
+    //   args: {},
+    //   gas: DEFAULT_FUNCTION_CALL_GAS,
+    // });
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -93,20 +97,10 @@ const useContract = (): UseContractMethods => {
   //   });
   // };
 
-  const getStakeBalance = useCallback(async (address: string) => {
-    const { contract } = await initialNear;
-
-    console.log(await contract.get_account?.({ account_id: address }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  getStakeBalance('mikle25.testnet');
-
   return {
     stake,
     unstake,
-    // testSend,
-    withdrawAll,
+    withdraw,
   };
 };
 

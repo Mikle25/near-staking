@@ -1,6 +1,7 @@
 import {
   createContext,
   FC,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -21,6 +22,7 @@ interface IInitialState {
   connected: boolean;
   disconnect: () => Promise<void>;
   loading: boolean;
+  balanceStNear: string;
 }
 
 const initialState = {
@@ -33,6 +35,7 @@ const initialState = {
     total: '0',
   },
   loading: false,
+  balanceStNear: '0',
 };
 
 const WalletContext = createContext({} as IInitialState);
@@ -43,9 +46,10 @@ const WalletProvider: FC = ({ children }) => {
   const [accountId, setAccountId] = useState(initialState.accountId);
   const [connected, setConnected] = useState(initialState.connected);
   const [loading, setLoading] = useState(initialState.connected);
+  const [balanceStNear, setBlanceStNear] = useState(initialState.balanceStNear);
 
-  const disconnect = async () => {
-    const { walletConnection } = await initialNear;
+  const disconnect = useCallback(async () => {
+    const { walletConnection } = await initialNear();
 
     walletConnection.signOut();
     setBalance({
@@ -56,22 +60,27 @@ const WalletProvider: FC = ({ children }) => {
     });
     setAccountId('');
     setConnected(walletConnection.isSignedIn());
-  };
+    setBlanceStNear('0');
+  }, [initialNear]);
 
   useEffect(() => {
     (async () => {
       try {
         setLoading(true);
-        const { walletConnection } = await initialNear;
+        const { walletConnection, contract } = await initialNear();
 
         if (!walletConnection.isSignedIn()) return;
 
         const acc = walletConnection.account();
         const balance = await acc.getAccountBalance();
+        const respBalanceStNear = await contract.get_account_balance?.({
+          account_id: acc.accountId,
+        });
 
         setConnected(walletConnection.isSignedIn());
         setAccountId(acc.accountId);
         setBalance(balance);
+        setBlanceStNear(respBalanceStNear ?? '0');
       } catch (e) {
         console.error(e);
       } finally {
@@ -88,9 +97,9 @@ const WalletProvider: FC = ({ children }) => {
       accountId,
       disconnect,
       loading,
+      balanceStNear,
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connected, balance, accountId, loading]);
+  }, [connected, balance, accountId, disconnect, loading, balanceStNear]);
 
   return (
     <WalletContext.Provider value={state}>{children}</WalletContext.Provider>

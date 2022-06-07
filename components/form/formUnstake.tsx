@@ -3,24 +3,24 @@ import React, { useCallback } from 'react';
 import { FormWrapper, Header, InfoPanel, InputWrapper } from './FormStyles';
 import { TFormUnstake } from './types';
 import MaxButton from '../maxButton';
-import { TokenIcon } from '../tokenIcon/tokenIcon';
+import TokenIcon from '../tokenIcon';
 import stNear from '../../assets/icons/stNear.svg';
 import useContract from '../../hooks/useContract';
 import { useInput } from '../../hooks';
 import { utils } from 'near-api-js';
 
 export const FormUnstake: TFormUnstake = (props) => {
-  const { connected, connect } = props;
-  const { unstake } = useContract();
+  const { connected, connect, balance } = props;
+  const { withdraw } = useContract();
 
   const submit = useCallback(async ({ amount }) => {
-    await unstake(amount);
+    await withdraw(amount);
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const { values, errors, handleChange, handleSubmit, setValues } = useInput({
-    balance: '23243243542345353242343233',
+    balance,
     walletConnected: connected,
     onSubmit: submit,
     initialValues: {
@@ -29,7 +29,7 @@ export const FormUnstake: TFormUnstake = (props) => {
   });
 
   const onMax = () => {
-    setValues({ amount: utils.format.formatNearAmount('2234324323423423423') });
+    setValues({ amount: utils.format.formatNearAmount(balance) });
   };
 
   return (

@@ -19,7 +19,7 @@ interface HomeProps {
 
 const Home: FC<HomeProps> = ({ faqList }) => {
   const { connectWallet } = useConnection();
-  const { connected, balance } = useWallet();
+  const { connected, balance, balanceStNear } = useWallet();
   const [isUnstakeTabChecked, setUnstakeTabChecked] = useState(false);
 
   return (
@@ -39,7 +39,11 @@ const Home: FC<HomeProps> = ({ faqList }) => {
 
       <Block>
         {isUnstakeTabChecked ? (
-          <FormUnstake connected={connected} connect={connectWallet} />
+          <FormUnstake
+            connected={connected}
+            connect={connectWallet}
+            balance={balanceStNear}
+          />
         ) : (
           <FormStake
             connected={connected}

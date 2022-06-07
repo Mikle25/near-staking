@@ -21,7 +21,7 @@ import { ContractNear } from '../contract';
 interface IInitialState {
   networkId: string;
   connectWallet: () => Promise<void>;
-  initialNear: Promise<{
+  initialNear: () => Promise<{
     near: Near;
     contract: Partial<ContractNear>;
     walletConnection: WalletConnection;
@@ -41,7 +41,7 @@ export const WalletConnectProvider: FC<WalletProviderProps> = ({
   const [networkId, setNetworkId] = useState('');
 
   // TODO Initialise near
-  const initialNear = useMemo(async () => {
+  const initialNear = useCallback(async () => {
     const configNear = nearConfig(config.networkChain);
     configNear.keyStore = new keyStores.BrowserLocalStorageKeyStore();
 
@@ -68,12 +68,10 @@ export const WalletConnectProvider: FC<WalletProviderProps> = ({
   }, []);
 
   const connectWallet = useCallback(async () => {
-    const { walletConnection } = await initialNear;
+    const { walletConnection } = await initialNear();
 
     await walletConnection.requestSignIn();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [initialNear]);
 
   const stateValue = useMemo((): IInitialState => {
     return {
@@ -81,8 +79,7 @@ export const WalletConnectProvider: FC<WalletProviderProps> = ({
       connectWallet,
       networkId,
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [networkId]);
+  }, [networkId, initialNear, connectWallet]);
 
   return (
     <WalletConnectContext.Provider value={stateValue}>

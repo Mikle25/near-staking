@@ -1,13 +1,17 @@
 import { useConnection } from '../providers';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const useExplorerNear = (id: string, entity = 'accounts'): string => {
   const { initialNear } = useConnection();
   const [walletUrl, setWalletUrl] = useState<string>();
 
-  initialNear.then((e) => {
-    setWalletUrl(e.configNear.explorerUrl);
-  });
+  useEffect(() => {
+    if (initialNear) {
+      initialNear().then((e) => {
+        setWalletUrl(e.configNear.explorerUrl);
+      });
+    }
+  }, [initialNear]);
 
   return `${walletUrl}/${entity}/${id}`;
 };

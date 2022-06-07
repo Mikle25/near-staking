@@ -7,6 +7,8 @@ const StyledIcon = styled.img`
   height: 24px;
 `;
 
-export const TokenIcon: TokenIconComponent = ({ icon, alt = '' }) => (
+const TokenIcon: TokenIconComponent = ({ icon, alt = '' }) => (
   <StyledIcon src={icon} alt={alt} />
 );
+
+export default TokenIcon;

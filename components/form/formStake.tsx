@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { Button, DataTable, DataTableRow, Steth } from '@lidofinance/lido-ui';
+import { Button, DataTable, DataTableRow } from '@lidofinance/lido-ui';
 import { CustomInput, FormWrapper, Header, InputWrapper } from './FormStyles';
 import MaxButton from '../maxButton';
 import { TFormStake } from './types';
@@ -8,6 +8,8 @@ import { utils } from 'near-api-js';
 import { toPrecision } from '../../utils/helpers';
 import { SYMBOL_EX_NEAR } from '../../config/symbolChain';
 import useContract from '../../hooks/useContract';
+import TokenIcon from '../tokenIcon';
+import Near from '../../assets/icons/near.svg';
 
 export const FormStake: TFormStake = (props) => {
   const { connected, connect, balance } = props;
@@ -19,7 +21,7 @@ export const FormStake: TFormStake = (props) => {
   }, []);
 
   const { values, errors, handleChange, handleSubmit, setValues } = useInput({
-    balance: balance.available,
+    balance: balance?.available,
     walletConnected: connected,
     onSubmit: submit,
     initialValues: {
@@ -28,7 +30,7 @@ export const FormStake: TFormStake = (props) => {
   });
 
   const onMax = () => {
-    setValues({ amount: utils.format.formatNearAmount(balance.available) });
+    setValues({ amount: utils.format.formatNearAmount(balance?.available) });
   };
 
   return (
@@ -41,7 +43,7 @@ export const FormStake: TFormStake = (props) => {
               name="amount"
               fullwidth
               placeholder="0"
-              leftDecorator={<Steth />}
+              leftDecorator={<TokenIcon icon={Near} alt={'token'} />}
               rightDecorator={<MaxButton onClick={onMax} />}
               value={values.amount}
               onChange={handleChange}

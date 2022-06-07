@@ -16,5 +16,6 @@ export type TFormUnstake = Component<
   {
     connected: boolean;
     connect: React.ReactEventHandler;
+    balance: string;
   }
 >;
