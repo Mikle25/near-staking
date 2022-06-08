@@ -10,9 +10,10 @@ import { SYMBOL_EX_NEAR } from '../../config/symbolChain';
 import useContract from '../../hooks/useContract';
 import TokenIcon from '../tokenIcon';
 import Near from '../../assets/icons/near.svg';
+import WalletConnect from '../walletConnect';
 
 export const FormStake: TFormStake = (props) => {
-  const { connected, connect, balance } = props;
+  const { connected, balance } = props;
   const { stake } = useContract();
 
   const submit = useCallback(async ({ amount }) => {
@@ -57,9 +58,7 @@ export const FormStake: TFormStake = (props) => {
               Submit
             </Button>
           ) : (
-            <Button onClick={connect} fullwidth>
-              Connect wallet
-            </Button>
+            <WalletConnect fullwidth />
           )}
         </form>
 

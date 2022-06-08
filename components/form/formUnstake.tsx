@@ -8,9 +8,10 @@ import stNear from '../../assets/icons/stNear.svg';
 import useContract from '../../hooks/useContract';
 import { useInput } from '../../hooks';
 import { utils } from 'near-api-js';
+import WalletConnect from '../walletConnect';
 
 export const FormUnstake: TFormUnstake = (props) => {
-  const { connected, connect, balance } = props;
+  const { connected, balance } = props;
   const { withdraw } = useContract();
 
   const submit = useCallback(async ({ amount }) => {
@@ -57,9 +58,7 @@ export const FormUnstake: TFormUnstake = (props) => {
               Submit
             </Button>
           ) : (
-            <Button onClick={connect} fullwidth>
-              Connect wallet
-            </Button>
+            <WalletConnect fullwidth />
           )}
         </form>
 
