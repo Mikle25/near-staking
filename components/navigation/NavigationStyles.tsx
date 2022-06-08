@@ -8,9 +8,26 @@ const desktopCss = css`
   }
 `;
 
+const mobileCss = css`
+  margin: 0;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px;
+  background-color: ${({ theme }) => theme.colors.backgroundDarken};
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+`;
+
 const DesktopNav = styled.div`
   ${desktopCss};
   z-index: 2;
+
+  ${({ theme }) => theme.mediaQueries.md} {
+    ${mobileCss}
+  }
 `;
 
 const NavLink = styled.a<{ active: boolean }>`
