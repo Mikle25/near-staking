@@ -1,25 +1,28 @@
-import React, { useCallback } from 'react';
-import { Button, DataTable, DataTableRow } from '@lidofinance/lido-ui';
+import React, { useCallback, useMemo } from 'react';
+import { Button } from '@lidofinance/lido-ui';
 import { CustomInput, FormWrapper, Header, InputWrapper } from './FormStyles';
 import MaxButton from '../maxButton';
 import { TFormStake } from './types';
 import { useInput } from '../../hooks';
 import { utils } from 'near-api-js';
-import { toPrecision } from '../../utils/helpers';
 import { SYMBOL_EX_NEAR } from '../../config/symbolChain';
 import useContract from '../../hooks/useContract';
 import TokenIcon from '../tokenIcon';
 import Near from '../../assets/icons/near.svg';
 import WalletConnect from '../walletConnect';
+import FormInfo from './formInfo';
+import { toPrecision } from '../../utils/helpers';
 
 export const FormStake: TFormStake = (props) => {
   const { connected, balance } = props;
   const { stake } = useContract();
 
-  const submit = useCallback(async ({ amount }) => {
-    await stake(amount);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const submit = useCallback(
+    async ({ amount }) => {
+      await stake(amount);
+    },
+    [stake],
+  );
 
   const { values, errors, handleChange, handleSubmit, setValues } = useInput({
     balance: balance?.available,
@@ -33,6 +36,10 @@ export const FormStake: TFormStake = (props) => {
   const onMax = () => {
     setValues({ amount: utils.format.formatNearAmount(balance?.available) });
   };
+
+  const exchange = useMemo(() => {
+    return toPrecision(values.amount);
+  }, [values]);
 
   return (
     <>
@@ -62,14 +69,7 @@ export const FormStake: TFormStake = (props) => {
           )}
         </form>
 
-        <DataTable>
-          <DataTableRow title="You will receive">
-            &#8776; {toPrecision(values.amount / 0.9) || '0.0'} {SYMBOL_EX_NEAR}
-          </DataTableRow>
-          <DataTableRow title="Exchange rate">0</DataTableRow>
-          {/*<DataTableRow title="Transaction cost">0.00001 Near</DataTableRow>*/}
-          <DataTableRow title="Staking rewards fee">10%</DataTableRow>
-        </DataTable>
+        <FormInfo exchange={exchange} symbol={SYMBOL_EX_NEAR} />
       </FormWrapper>
     </>
   );

@@ -19,11 +19,8 @@ export const useInput = (props: IUseInpu): FormikValues => {
         () => walletConnected,
       )
       .required('Amount is required')
-      .test(
-        'isNumber',
-        'Amount must be a number',
-        (amount) =>
-          Number.isFinite(Number(amount)) && !Number.isNaN(Number(amount)),
+      .test('isNumber', 'Amount must be a number', (amount) =>
+        /^\d+(\.\d{1,2})?$/gi.test(String(amount)),
       )
       .test(
         'maxAmount',
@@ -34,6 +31,11 @@ export const useInput = (props: IUseInpu): FormikValues => {
         'notNegative',
         'Amount must not be negative',
         (amount) => Number(amount) >= 0,
+      )
+      .test(
+        'isZero',
+        'Amount must not be equal zero',
+        (amount) => !!Number(amount),
       ),
   });
 

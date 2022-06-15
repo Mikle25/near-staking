@@ -10,7 +10,7 @@ const formatYoctoNEARtoNear = (value = '0'): string => {
 };
 
 const formatNearToYoctoNEAR = (value = '0'): string | null => {
-  if (!value) return '0';
+  if (!isFinite(+value)) return '0';
   return utils.format.parseNearAmount(value);
 };
 
@@ -20,9 +20,16 @@ const toPercentage = (value = '0'): string => {
   return `${value} %`;
 };
 
+const formatWithCommas = (x: string | number): string =>
+  Number(x)
+    .toFixed(2)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
 export {
   formatNearToYoctoNEAR,
   formatYoctoNEARtoNear,
   toPrecision,
   toPercentage,
+  formatWithCommas,
 };

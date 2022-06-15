@@ -1,5 +1,5 @@
-import { Button, DataTable, DataTableRow, Input } from '@lidofinance/lido-ui';
-import React, { useCallback } from 'react';
+import { Button, Input } from '@lidofinance/lido-ui';
+import React, { useCallback, useMemo } from 'react';
 import { FormWrapper, Header, InfoPanel, InputWrapper } from './FormStyles';
 import { TFormUnstake } from './types';
 import MaxButton from '../maxButton';
@@ -9,16 +9,20 @@ import useContract from '../../hooks/useContract';
 import { useInput } from '../../hooks';
 import { utils } from 'near-api-js';
 import WalletConnect from '../walletConnect';
+import { SYMBOL_NEAR } from '../../config/symbolChain';
+import { toPrecision } from '../../utils/helpers';
+import FormInfo from './formInfo';
 
 export const FormUnstake: TFormUnstake = (props) => {
   const { connected, balance } = props;
   const { withdraw } = useContract();
 
-  const submit = useCallback(async ({ amount }) => {
-    await withdraw(amount);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const submit = useCallback(
+    async ({ amount }) => {
+      await withdraw(amount);
+    },
+    [withdraw],
+  );
 
   const { values, errors, handleChange, handleSubmit, setValues } = useInput({
     balance,
@@ -32,6 +36,10 @@ export const FormUnstake: TFormUnstake = (props) => {
   const onMax = () => {
     setValues({ amount: utils.format.formatNearAmount(balance) });
   };
+
+  const exchange = useMemo(() => {
+    return toPrecision(values.amount);
+  }, [values]);
 
   return (
     <>
@@ -62,12 +70,7 @@ export const FormUnstake: TFormUnstake = (props) => {
           )}
         </form>
 
-        <DataTable>
-          <DataTableRow title="You will receive">0</DataTableRow>
-          <DataTableRow title="Exchange rate">0</DataTableRow>
-          {/*<DataTableRow title="Transaction cost">0</DataTableRow>*/}
-          <DataTableRow title="Staking rewards fee">10%</DataTableRow>
-        </DataTable>
+        <FormInfo symbol={SYMBOL_NEAR} exchange={exchange} />
 
         <InfoPanel>
           Your stake will take &#8776;2 days (4 epochs) to completely deactivate

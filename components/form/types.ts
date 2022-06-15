@@ -19,3 +19,11 @@ export type TFormUnstake = Component<
     balance: string;
   }
 >;
+
+export type TFormInfo = Component<
+  'div',
+  {
+    symbol: string;
+    exchange: number;
+  }
+>;

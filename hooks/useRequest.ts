@@ -14,8 +14,8 @@ const useRequest = (url: string): RequestProps => {
   const request = async () => {
     try {
       setLoading(true);
-      const f = await fetch(url);
-      const data = await f.json();
+      const response = await fetch(url);
+      const data = await response.json();
 
       setResp(data);
     } catch (e) {

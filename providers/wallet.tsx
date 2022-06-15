@@ -16,7 +16,7 @@ export interface IBalance<T> {
   total: T;
 }
 
-interface IInitialState {
+interface InitialState {
   accountId: string;
   balance: IBalance<string>;
   connected: boolean;
@@ -38,7 +38,7 @@ const initialState = {
   balanceStNear: '0',
 };
 
-const WalletContext = createContext({} as IInitialState);
+const WalletContext = createContext({} as InitialState);
 
 const WalletProvider: FC = ({ children }) => {
   const { initialNear } = useConnection();
@@ -90,7 +90,7 @@ const WalletProvider: FC = ({ children }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const state = useMemo((): IInitialState => {
+  const state = useMemo(() => {
     return {
       connected,
       balance,
@@ -108,4 +108,4 @@ const WalletProvider: FC = ({ children }) => {
 
 export default WalletProvider;
 
-export const useWallet = (): IInitialState => useContext(WalletContext);
+export const useWallet = (): InitialState => useContext(WalletContext);

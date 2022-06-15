@@ -9,9 +9,12 @@ import FormatToken from 'components/formatToken';
 import { WalletComponent } from './types';
 import { useWallet } from '../../providers/wallet';
 import { SYMBOL_NEAR, SYMBOL_EX_NEAR } from '../../config/symbolChain';
+import { useStats } from '../../providers/stats';
+import { toPercentage } from '../../utils/helpers';
 
 const Wallet: WalletComponent = (props) => {
   const { accountId, balance, loading, balanceStNear } = useWallet();
+  const { stats } = useStats();
 
   return (
     <WalletCard {...props}>
@@ -42,8 +45,12 @@ const Wallet: WalletComponent = (props) => {
           title={'APY'}
           value={
             <>
-              <Text style={{ color: '#53BA95' }} size="xs">
-                {`4%`}
+              <Text
+                as="span"
+                style={{ color: '#53BA95', fontWeight: 600 }}
+                size="sm"
+              >
+                {toPercentage(stats.apr)}
               </Text>
             </>
           }

@@ -30,6 +30,17 @@ interface InitialStats {
   loading: boolean;
 }
 
+const initialState = {
+  apr: '0',
+  total_staked: '0',
+  delegators: 0,
+  market_cap: '0',
+  exchange_rate: '0',
+  tx_coast: '0',
+  rewards_fee: '0',
+  price: '0',
+};
+
 const StatisticContext = createContext({} as InitialStats);
 
 export const StatisticProvider: FC<StatsProviderProps> = ({
@@ -45,12 +56,18 @@ export const StatisticProvider: FC<StatsProviderProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const stats = useMemo(() => {
+    if (!resp || !Object.keys(resp).length) return initialState;
+
+    return resp;
+  }, [resp]);
+
   const value = useMemo(() => {
     return {
-      stats: resp,
+      stats,
       loading,
     };
-  }, [resp, loading]);
+  }, [loading, stats]);
 
   return (
     <StatisticContext.Provider value={value}>
