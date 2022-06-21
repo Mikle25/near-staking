@@ -26,10 +26,16 @@ const formatWithCommas = (x: string | number): string =>
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
+const numberRounding = (amount: string): number => {
+  if (!isFinite(+amount)) return 0;
+  return Math.floor(+utils.format.formatNearAmount(amount) * 10000) / 10000;
+};
+
 export {
   formatNearToYoctoNEAR,
   formatYoctoNEARtoNear,
   toPrecision,
   toPercentage,
   formatWithCommas,
+  numberRounding,
 };

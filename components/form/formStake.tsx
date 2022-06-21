@@ -4,14 +4,13 @@ import { CustomInput, FormWrapper, Header, InputWrapper } from './FormStyles';
 import MaxButton from '../maxButton';
 import { TFormStake } from './types';
 import { useInput } from '../../hooks';
-import { utils } from 'near-api-js';
 import { SYMBOL_EX_NEAR } from '../../config/symbolChain';
 import useContract from '../../hooks/useContract';
 import TokenIcon from '../tokenIcon';
 import Near from '../../assets/icons/near.svg';
 import WalletConnect from '../walletConnect';
 import FormInfo from './formInfo';
-import { toPrecision } from '../../utils/helpers';
+import { numberRounding, toPrecision } from '../../utils/helpers';
 
 export const FormStake: TFormStake = (props) => {
   const { connected, balance } = props;
@@ -34,7 +33,9 @@ export const FormStake: TFormStake = (props) => {
   });
 
   const onMax = () => {
-    setValues({ amount: utils.format.formatNearAmount(balance?.available) });
+    setValues({
+      amount: numberRounding(balance?.available),
+    });
   };
 
   const exchange = useMemo(() => {

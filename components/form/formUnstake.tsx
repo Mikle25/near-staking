@@ -7,10 +7,9 @@ import TokenIcon from '../tokenIcon';
 import stNear from '../../assets/icons/stNear.svg';
 import useContract from '../../hooks/useContract';
 import { useInput } from '../../hooks';
-import { utils } from 'near-api-js';
 import WalletConnect from '../walletConnect';
 import { SYMBOL_NEAR } from '../../config/symbolChain';
-import { toPrecision } from '../../utils/helpers';
+import { numberRounding, toPrecision } from '../../utils/helpers';
 import FormInfo from './formInfo';
 
 export const FormUnstake: TFormUnstake = (props) => {
@@ -34,7 +33,9 @@ export const FormUnstake: TFormUnstake = (props) => {
   });
 
   const onMax = () => {
-    setValues({ amount: utils.format.formatNearAmount(balance) });
+    setValues({
+      amount: numberRounding(balance),
+    });
   };
 
   const exchange = useMemo(() => {

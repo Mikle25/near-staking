@@ -13,9 +13,9 @@ import {
   Contract,
   Near,
 } from 'near-api-js';
-import nearConfig, { INearConfig } from './config';
+import nearConfig, { INearConfig } from '../utils/config';
 import { EnvConfig } from '../types';
-import { methodOptions } from './contractOptions';
+import { methodOptions } from '../utils/contractOptions';
 import { ContractNear } from '../contract';
 
 interface IInitialState {

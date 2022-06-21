@@ -20,7 +20,7 @@ export const useInput = (props: IUseInpu): FormikValues => {
       )
       .required('Amount is required')
       .test('isNumber', 'Amount must be a number', (amount) =>
-        /^\d+(\.\d{1,2})?$/gi.test(String(amount)),
+        /^\d+(\.\d{1,10})?$/gi.test(String(amount)),
       )
       .test(
         'maxAmount',
