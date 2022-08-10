@@ -18,12 +18,12 @@ import {
   WalletModalAddressStyle,
   WalletModalActionsStyle,
 } from './walletModalStyles';
-import { useWallet } from '../../providers/wallet';
+import { useAccount } from '../../providers/account';
 import useExplorerNear from '../../hooks/useExplorerNear';
 
 const WalletModal: FC<ModalProps> = (props) => {
   const { onClose } = props;
-  const { accountId, disconnect } = useWallet();
+  const { accountId, disconnect } = useAccount();
 
   const handleDisconnect = useCallback(() => {
     disconnect?.();

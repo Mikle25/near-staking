@@ -44,29 +44,33 @@ export const NetworkName = styled.div`
   }
 `;
 
-export const DotNetwork = styled.div`
+export const DotNetwork = styled.div<{ networkId: string }>`
   margin: 10px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   animation: pulse 3s infinite;
-  background: rgb(34, 138, 62);
+  background: ${({ networkId }) =>
+    networkId === 'testnet' ? 'rgb(253, 165, 2)' : 'rgb(34, 138, 62)'};
   transform: scale(1);
 
   @keyframes pulse {
     0% {
       transform: scale(1);
-      box-shadow: 0 0 0 0 rgb(61, 232, 109, 0.5);
+      box-shadow: ${({ networkId }) =>
+        networkId === 'testnet'
+          ? '0 0 0 0 rgb(253, 165, 2, 0.5)'
+          : '0 0 0 0 rgb(61, 232, 109, 0.5)'};
     }
 
     50% {
-      transform: scale(0.8);
-      box-shadow: 0 0 0 8px rgb(61, 232, 109, 0);
+      transform: scale(1);
+      box-shadow: 0 0 0 8px rgb(0, 0, 0, 0);
     }
 
     100% {
-      transform: scale(1);
-      box-shadow: 0 0 0 0 rgb(61, 232, 109, 0);
+      transform: scale(0.6);
+      box-shadow: 0 0 0 0 rgb(0, 0, 0, 0);
     }
   }
 `;

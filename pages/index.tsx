@@ -10,7 +10,7 @@ import Wallet from '../components/wallet';
 import Switch from '../components/switch';
 import { FormStake, FormUnstake } from '../components/form';
 import { useConnection } from '../providers';
-import { useWallet } from '../providers/wallet';
+import { useAccount } from '../providers/account';
 import StatsInfo from '../components/statsInfo';
 
 interface HomeProps {
@@ -19,8 +19,8 @@ interface HomeProps {
 
 const Home: FC<HomeProps> = ({ faqList }) => {
   const { connectWallet } = useConnection();
-  const { connected, balance, balanceStNear } = useWallet();
-  const [isUnstakeTabChecked, setUnstakeTabChecked] = useState(false);
+  const { connected, balanceStNear, balanceNear } = useAccount();
+  const [isChecked, setChecked] = useState('STAKE');
 
   return (
     <Layout title="Stake Near" subtitle="Develop Lido Apps without hassle">
@@ -29,26 +29,25 @@ const Home: FC<HomeProps> = ({ faqList }) => {
       </Head>
 
       <Switch
-        checked={isUnstakeTabChecked}
-        onClick={() => setUnstakeTabChecked(!isUnstakeTabChecked)}
-        checkedLabel="Stake"
-        uncheckedLabel="Unstake"
+        checked={isChecked}
+        onChecked={setChecked}
+        options={['STAKE', 'UNSTAKE']}
       />
 
       <Wallet />
 
       <Block>
-        {isUnstakeTabChecked ? (
+        {isChecked === 'STAKE' ? (
+          <FormStake
+            connected={connected}
+            connect={connectWallet}
+            balance={balanceNear}
+          />
+        ) : (
           <FormUnstake
             connected={connected}
             connect={connectWallet}
             balance={balanceStNear}
-          />
-        ) : (
-          <FormStake
-            connected={connected}
-            connect={connectWallet}
-            balance={balance}
           />
         )}
       </Block>

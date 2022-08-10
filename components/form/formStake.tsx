@@ -1,32 +1,43 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback } from 'react';
 import { Button } from '@lidofinance/lido-ui';
-import { CustomInput, FormWrapper, Header, InputWrapper } from './FormStyles';
+import {
+  CustomInput,
+  FormWrapper,
+  Header,
+  InfoPanel,
+  InputWrapper,
+} from './FormStyles';
 import MaxButton from '../maxButton';
-import { TFormStake } from './types';
+import type { FormProps } from './types';
 import { useInput } from '../../hooks';
-import { SYMBOL_EX_NEAR } from '../../config/symbolChain';
+import { SymbolChain } from '../../config/symbolChain';
 import useContract from '../../hooks/useContract';
 import TokenIcon from '../tokenIcon';
 import Near from '../../assets/icons/near.svg';
 import WalletConnect from '../walletConnect';
 import FormInfo from './formInfo';
-import { numberRounding, toPrecision } from '../../utils/helpers';
+import { useAccount } from '../../providers/account';
 
-export const FormStake: TFormStake = (props) => {
+export const FormStake: FormProps = (props) => {
   const { connected, balance } = props;
   const { stake } = useContract();
+  const { isAccountRegistered, storageStakingPrice } = useAccount();
 
-  const submit = useCallback(
+  const onSubmit = useCallback(
     async ({ amount }) => {
-      await stake(amount);
+      if (isAccountRegistered) {
+        await stake(amount);
+      } else {
+        await stake(String(Number(amount) - Number(storageStakingPrice)));
+      }
     },
-    [stake],
+    [isAccountRegistered, stake, storageStakingPrice],
   );
 
   const { values, errors, handleChange, handleSubmit, setValues } = useInput({
-    balance: balance?.available,
+    balance,
     walletConnected: connected,
-    onSubmit: submit,
+    onSubmit: onSubmit,
     initialValues: {
       amount: '',
     },
@@ -34,13 +45,9 @@ export const FormStake: TFormStake = (props) => {
 
   const onMax = () => {
     setValues({
-      amount: numberRounding(balance?.available),
+      amount: balance,
     });
   };
-
-  const exchange = useMemo(() => {
-    return toPrecision(values.amount);
-  }, [values]);
 
   return (
     <>
@@ -70,7 +77,17 @@ export const FormStake: TFormStake = (props) => {
           )}
         </form>
 
-        <FormInfo exchange={exchange} symbol={SYMBOL_EX_NEAR} />
+        <FormInfo
+          amount={values.amount}
+          symbol={SymbolChain.EX_NEAR}
+          typeForm="stake"
+        />
+
+        {!isAccountRegistered && (
+          <InfoPanel>
+            Storage account price {storageStakingPrice} {SymbolChain.NEAR}
+          </InfoPanel>
+        )}
       </FormWrapper>
     </>
   );

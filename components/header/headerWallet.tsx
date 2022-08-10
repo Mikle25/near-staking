@@ -3,18 +3,18 @@ import WalletButton from 'components/walletButton';
 import WalletConnect from 'components/walletConnect';
 import ThemeToggler from 'components/themeToggler';
 // import { HeaderWalletChainStyle } from './headerWalletStyles';
-import { useWallet } from '../../providers/wallet';
+import { useAccount } from '../../providers/account';
 import { DotNetwork, NetworkName } from './headerStyles';
 import { useConnection } from '../../providers';
 
 const HeaderWallet: FC = () => {
-  const { connected } = useWallet();
+  const { connected } = useAccount();
   const { networkId } = useConnection();
 
   return (
     <>
       <NetworkName>
-        <DotNetwork />
+        <DotNetwork networkId={networkId} />
         <span>{networkId}</span>
       </NetworkName>
       {connected ? <WalletButton /> : <WalletConnect size="sm" />}

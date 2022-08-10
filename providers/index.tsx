@@ -3,7 +3,7 @@ import { FC } from 'react';
 import ModalProvider from './modals';
 import ThemeProvider, { ThemeName } from './theme';
 import { WalletConnectProvider } from './connect';
-import WalletProvider from './wallet';
+import AccountProvider from './account';
 import { EnvConfig } from '../types';
 import { StatisticProvider } from './stats';
 
@@ -26,9 +26,9 @@ const Providers: FC<Props> = ({
     {typeof window !== 'undefined' ? (
       <WalletConnectProvider config={config}>
         <StatisticProvider config={config}>
-          <WalletProvider>
+          <AccountProvider>
             <ModalProvider>{children}</ModalProvider>
-          </WalletProvider>
+          </AccountProvider>
         </StatisticProvider>
       </WalletConnectProvider>
     ) : (

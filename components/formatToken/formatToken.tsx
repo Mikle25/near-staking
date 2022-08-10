@@ -1,4 +1,3 @@
-import { formatYoctoNEARtoNear } from 'utils/helpers';
 import { IFormatToken } from './type';
 
 const FormatToken: IFormatToken = (props) => {
@@ -6,7 +5,7 @@ const FormatToken: IFormatToken = (props) => {
 
   return (
     <span {...rest}>
-      {formatYoctoNEARtoNear(balance)}&nbsp;{symbol}
+      {balance}&nbsp;{symbol}
     </span>
   );
 };

@@ -1,26 +1,36 @@
 import { Button, Input } from '@lidofinance/lido-ui';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useState } from 'react';
 import { FormWrapper, Header, InfoPanel, InputWrapper } from './FormStyles';
-import { TFormUnstake } from './types';
+import type { FormProps } from './types';
 import MaxButton from '../maxButton';
 import TokenIcon from '../tokenIcon';
 import stNear from '../../assets/icons/stNear.svg';
 import useContract from '../../hooks/useContract';
 import { useInput } from '../../hooks';
 import WalletConnect from '../walletConnect';
-import { SYMBOL_NEAR } from '../../config/symbolChain';
-import { numberRounding, toPrecision } from '../../utils/helpers';
+import { SymbolChain } from '../../config/symbolChain';
+import { numberRounding } from '../../utils/helpers';
 import FormInfo from './formInfo';
+import Switch from '../switch';
 
-export const FormUnstake: TFormUnstake = (props) => {
+export const FormUnstake: FormProps = (props) => {
   const { connected, balance } = props;
-  const { withdraw } = useContract();
+  const { instantWithdraw } = useContract();
+  const [isChecked, setChecked] = useState('INSTANT');
 
   const submit = useCallback(
     async ({ amount }) => {
-      await withdraw(amount);
+      switch (isChecked) {
+        case 'INSTANT':
+          await instantWithdraw(amount);
+          break;
+        case 'DELAY':
+          console.log('Delay');
+          break;
+        default:
+      }
     },
-    [withdraw],
+    [instantWithdraw, isChecked],
   );
 
   const { values, errors, handleChange, handleSubmit, setValues } = useInput({
@@ -38,13 +48,20 @@ export const FormUnstake: TFormUnstake = (props) => {
     });
   };
 
-  const exchange = useMemo(() => {
-    return toPrecision(values.amount);
-  }, [values]);
-
   return (
     <>
-      <Header>Unstake</Header>
+      <Switch
+        checked={isChecked}
+        onChecked={setChecked}
+        options={['INSTANT', 'DELAY']}
+        style={{ marginTop: 0 }}
+      />
+
+      {isChecked === 'INSTANT' ? (
+        <Header>Instant Unstake</Header>
+      ) : (
+        <Header>Delay Unstake</Header>
+      )}
 
       <FormWrapper>
         <form onSubmit={handleSubmit}>
@@ -71,12 +88,18 @@ export const FormUnstake: TFormUnstake = (props) => {
           )}
         </form>
 
-        <FormInfo symbol={SYMBOL_NEAR} exchange={exchange} />
+        <FormInfo
+          symbol={SymbolChain.NEAR}
+          amount={values.amount}
+          typeForm="unstake"
+        />
 
-        <InfoPanel>
-          Your stake will take &#8776;2 days (4 epochs) to completely deactivate
-          upon Unstaking.
-        </InfoPanel>
+        {isChecked === 'DELAY' && (
+          <InfoPanel>
+            Your stake will take &#8776;4 days (8 epochs) to completely
+            deactivate upon Unstaking.
+          </InfoPanel>
+        )}
       </FormWrapper>
     </>
   );

@@ -10,12 +10,11 @@ import {
   connect,
   keyStores,
   WalletConnection,
-  Contract,
   Near,
+  Contract,
 } from 'near-api-js';
 import nearConfig, { INearConfig } from '../utils/config';
 import { EnvConfig } from '../types';
-import { methodOptions } from '../utils/contractOptions';
 import { ContractNear } from '../contract';
 
 interface IInitialState {
@@ -54,7 +53,18 @@ export const WalletConnectProvider: FC<WalletProviderProps> = ({
     const contract = new Contract(
       walletConnection.account(),
       config.contractId,
-      methodOptions,
+      {
+        viewMethods: [
+          'get_token_account_balance',
+          'get_management_fund_amount',
+          'get_total_token_supply',
+          'is_account_registered',
+          'get_storage_staking_price_per_additional_token_account',
+          'get_yocto_token_amount_from_yocto_near_amount',
+          'get_yocto_near_amount_from_yocto_token_amount',
+        ],
+        changeMethods: ['deposit', 'withdraw', 'instant_withdraw'],
+      },
     );
 
     return {
@@ -73,7 +83,7 @@ export const WalletConnectProvider: FC<WalletProviderProps> = ({
     await walletConnection.requestSignIn();
   }, [initialNear]);
 
-  const stateValue = useMemo((): IInitialState => {
+  const stateValue = useMemo(() => {
     return {
       initialNear,
       connectWallet,
@@ -88,5 +98,5 @@ export const WalletConnectProvider: FC<WalletProviderProps> = ({
   );
 };
 
-export const useConnection = (): IInitialState =>
-  useContext(WalletConnectContext);
+// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+export const useConnection = () => useContext(WalletConnectContext);

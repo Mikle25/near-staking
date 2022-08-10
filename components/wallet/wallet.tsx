@@ -7,23 +7,23 @@ import {
 import { Divider, Text } from '@lidofinance/lido-ui';
 import FormatToken from 'components/formatToken';
 import { WalletComponent } from './types';
-import { useWallet } from '../../providers/wallet';
-import { SYMBOL_NEAR, SYMBOL_EX_NEAR } from '../../config/symbolChain';
+import { useAccount } from '../../providers/account';
+import { SymbolChain } from '../../config/symbolChain';
 import { useStats } from '../../providers/stats';
 import { toPercentage } from '../../utils/helpers';
 
 const Wallet: WalletComponent = (props) => {
-  const { accountId, balance, loading, balanceStNear } = useWallet();
+  const { accountId, loading, balanceStNear, balanceNear } = useAccount();
   const { stats } = useStats();
 
   return (
     <WalletCard {...props}>
       <WalletCardRow>
         <WalletCardBalance
-          title={`${SYMBOL_NEAR} balance`}
+          title={`Available ${SymbolChain.NEAR} balance`}
           loading={loading}
           value={
-            <FormatToken balance={balance.available} symbol={SYMBOL_NEAR} />
+            <FormatToken balance={balanceNear} symbol={SymbolChain.NEAR} />
           }
         />
         <WalletCardAccount account={accountId} />
@@ -34,10 +34,10 @@ const Wallet: WalletComponent = (props) => {
       <WalletCardRow>
         <WalletCardBalance
           small
-          title={`${SYMBOL_EX_NEAR} balance`}
+          title={`${SymbolChain.EX_NEAR} balance`}
           loading={false}
           value={
-            <FormatToken balance={balanceStNear} symbol={SYMBOL_EX_NEAR} />
+            <FormatToken balance={balanceStNear} symbol={SymbolChain.EX_NEAR} />
           }
         />
 
@@ -72,7 +72,7 @@ const Wallet: WalletComponent = (props) => {
 };
 
 const WalletWrapper: WalletComponent = (props) => {
-  const { connected } = useWallet();
+  const { connected } = useAccount();
   return <>{connected && <Wallet {...props} />}</>;
 };
 

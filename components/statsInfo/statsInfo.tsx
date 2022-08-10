@@ -2,7 +2,7 @@ import { Block, DataTable, DataTableRow } from '@lidofinance/lido-ui';
 import { FC } from 'react';
 import { formatWithCommas, toPercentage } from '../../utils/helpers';
 import { useStats } from '../../providers/stats';
-import { SYMBOL_NEAR } from '../../config/symbolChain';
+import { SymbolChain } from '../../config/symbolChain';
 
 const StatsInfo: FC = () => {
   const { stats, loading } = useStats();
@@ -19,7 +19,7 @@ const StatsInfo: FC = () => {
         </DataTableRow>
 
         <DataTableRow title="Total staked with Lido" loading={loading}>
-          {formatWithCommas(stats.total_staked)} {SYMBOL_NEAR}
+          {formatWithCommas(stats.total_staked)} {SymbolChain.NEAR}
         </DataTableRow>
 
         <DataTableRow title="Stakers" loading={loading}>

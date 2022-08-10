@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 
 type TSwitch = {
-  checked: boolean;
+  checked: boolean | number;
 };
 
 const SwitchWrapper = styled.div`
@@ -10,10 +10,6 @@ const SwitchWrapper = styled.div`
   background-color: ${({ theme }) => theme.colors.backgroundDarken};
   border-radius: 20px;
   position: relative;
-
-  :hover {
-    cursor: pointer;
-  }
 
   display: flex;
   justify-content: space-around;
@@ -33,12 +29,22 @@ const Handle = styled.div<TSwitch>`
   z-index: 1;
 `;
 
-const Label = styled.p<TSwitch>`
+const Label = styled.div<TSwitch>`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 132px;
+  height: 40px;
+
   font-size: 14px;
   z-index: 2;
   margin: 0;
-  opacity: ${(props) => (props.checked ? 0.5 : 1)};
+  opacity: ${(props) => (props.checked ? 1 : 0.5)};
   transition: opacity 0.3s ease;
+
+  :hover {
+    cursor: pointer;
+  }
 `;
 
 export { SwitchWrapper, Handle, Label };
