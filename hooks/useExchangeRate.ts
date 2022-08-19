@@ -1,9 +1,10 @@
 import useContract from './useContract';
 import { useEffect, useState } from 'react';
+import { formatYoctoNEARtoNear } from '../utils/helpers';
 
 const UseExchangeRate = (): { isRate: number } => {
   const { getTokenSupply, getManagementFundAmount } = useContract();
-  const [isRate, setRate] = useState(0);
+  const [isRate, setRate] = useState(1);
 
   useEffect(() => {
     (async () => {
@@ -13,7 +14,7 @@ const UseExchangeRate = (): { isRate: number } => {
 
         const rate = +managmentFoundAmount / +supply;
 
-        setRate(rate);
+        setRate(Number(formatYoctoNEARtoNear(rate)) || 1);
       } catch (e) {
         console.error(e);
         setRate(0);

@@ -25,13 +25,9 @@ export const FormStake: FormProps = (props) => {
 
   const onSubmit = useCallback(
     async ({ amount }) => {
-      if (isAccountRegistered) {
-        await stake(amount);
-      } else {
-        await stake(String(Number(amount) - Number(storageStakingPrice)));
-      }
+      await stake(amount);
     },
-    [isAccountRegistered, stake, storageStakingPrice],
+    [stake],
   );
 
   const { values, errors, handleChange, handleSubmit, setValues } = useInput({
@@ -80,10 +76,12 @@ export const FormStake: FormProps = (props) => {
         <FormInfo
           amount={values.amount}
           symbol={SymbolChain.EX_NEAR}
+          storagePrice={storageStakingPrice}
+          isAccountRegistered={isAccountRegistered}
           typeForm="stake"
         />
 
-        {!isAccountRegistered && (
+        {!isAccountRegistered && connected && (
           <InfoPanel>
             Storage account price {storageStakingPrice} {SymbolChain.NEAR}
           </InfoPanel>

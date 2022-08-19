@@ -35,7 +35,7 @@ const Wallet: WalletComponent = (props) => {
         <WalletCardBalance
           small
           title={`${SymbolChain.EX_NEAR} balance`}
-          loading={false}
+          loading={loading}
           value={
             <FormatToken balance={balanceStNear} symbol={SymbolChain.EX_NEAR} />
           }

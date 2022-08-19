@@ -1,18 +1,12 @@
 import { utils } from 'near-api-js';
 
-const toPrecision = (value: number | string): number =>
-  Math.floor(+value * 10 ** 4) / 10 ** 4;
-
-// const formatYoctoNEARtoNear = (value = '0'): string => {
-//   if (!isFinite(+value)) return '0';
-//
-//   return String(toPrecision(utils.format.formatNearAmount(value)));
-// };
-//
-// const formatNearToYoctoNEAR = (value = '0'): string | null => {
-//   if (!isFinite(+value)) return '0';
-//   return utils.format.parseNearAmount(value);
-// };
+const formatYoctoNEARtoNear = (
+  value: number,
+  pow = -utils.format.NEAR_NOMINATION_EXP,
+): string => {
+  if (!isFinite(value)) return '0';
+  return String(Math.floor(+value * 10 ** pow * 10 ** 5) / 10 ** 5);
+};
 
 const toPercentage = (value = '0'): string => {
   if (!value) return '0 %';
@@ -34,9 +28,7 @@ const numberRounding = (amount: string): string => {
 };
 
 export {
-  // formatNearToYoctoNEAR,
-  // formatYoctoNEARtoNear,
-  toPrecision,
+  formatYoctoNEARtoNear,
   toPercentage,
   formatWithCommas,
   numberRounding,

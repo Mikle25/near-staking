@@ -20,25 +20,25 @@ const useContract = (): UseContractMethods => {
 
   const stake = useCallback(
     async (value: string) => {
-      const { walletConnection, contract_id } = await initialNear();
+      const { contract } = await initialNear();
 
-      const acc = walletConnection.account();
+      // const acc = walletConnection.account();
 
-      await acc.functionCall({
-        contractId: contract_id,
-        methodName: 'deposit',
-        args: { amount: utils.format.parseNearAmount(value) },
-        gas: DEFAULT_FUNCTION_CALL_GAS,
-        attachedDeposit: utils.format.parseNearAmount(value),
-      });
+      // await acc.functionCall({
+      //   contractId: contract_id,
+      //   methodName: 'deposit',
+      //   args: { amount: utils.format.parseNearAmount(value) },
+      //   gas: DEFAULT_FUNCTION_CALL_GAS,
+      //   attachedDeposit: utils.format.parseNearAmount(value),
+      // });
 
-      // await contract.deposit?.(
-      //   {
-      //     amount: utils.format.parseNearAmount(value),
-      //   },
-      //   DEFAULT_FUNCTION_CALL_GAS,
-      //   utils.format.parseNearAmount(value),
-      // );
+      await contract?.deposit?.(
+        {
+          amount: utils.format.parseNearAmount(value),
+        },
+        DEFAULT_FUNCTION_CALL_GAS,
+        utils.format.parseNearAmount(value) ?? '0',
+      );
     },
     [initialNear],
   );
@@ -152,15 +152,14 @@ const useContract = (): UseContractMethods => {
   );
 
   const getStorageStakingPrice = useCallback(async () => {
-    // const { contract } = await initialNear();
+    const { contract } = await initialNear();
 
     try {
-      // return await contract.get_storage_staking_price_per_additional_token_account?.();
-      return await Promise.resolve('100000000000000000000000');
+      return await contract.get_storage_staking_price_per_additional_token_account?.();
     } catch (e) {
       console.error(e);
     }
-  }, []);
+  }, [initialNear]);
 
   return {
     stake,

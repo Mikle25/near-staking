@@ -19,7 +19,6 @@ import { ContractNear } from '../contract';
 
 interface IInitialState {
   networkId: string;
-  connectWallet: () => Promise<void>;
   initialNear: () => Promise<{
     near: Near;
     contract: Partial<ContractNear>;
@@ -50,7 +49,7 @@ export const WalletConnectProvider: FC<WalletProviderProps> = ({
 
     const walletConnection = new WalletConnection(near, 'near-app');
 
-    const contract = new Contract(
+    const contract = await new Contract(
       walletConnection.account(),
       config.contractId,
       {
@@ -77,19 +76,12 @@ export const WalletConnectProvider: FC<WalletProviderProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const connectWallet = useCallback(async () => {
-    const { walletConnection } = await initialNear();
-
-    await walletConnection.requestSignIn();
-  }, [initialNear]);
-
   const stateValue = useMemo(() => {
     return {
       initialNear,
-      connectWallet,
       networkId,
     };
-  }, [networkId, initialNear, connectWallet]);
+  }, [networkId, initialNear]);
 
   return (
     <WalletConnectContext.Provider value={stateValue}>

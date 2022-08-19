@@ -2,12 +2,12 @@ import React, { FC, useCallback } from 'react';
 import { Modal, ModalProps } from '@lidofinance/lido-ui';
 import Terms from './walletModalConnectTerms';
 import useLocalStorage from 'hooks/useLocalStorage';
-import { useConnection } from '../../providers';
 import { ConnectButton } from './walletModalConnectStyles';
 import NearWallet from '../../assets/icons/near.svg';
+import { useAccount } from '../../providers/account';
 
 const WalletModalConnect: FC<ModalProps> = (props) => {
-  const { connectWallet } = useConnection();
+  const { connectWallet } = useAccount();
 
   const { storedValue: checked, setValue: setChecked } = useLocalStorage(
     'checked',

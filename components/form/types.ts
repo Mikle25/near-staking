@@ -14,7 +14,9 @@ export type FormInfoProps = Component<
   'div',
   {
     symbol: string;
-    amount: number;
+    amount: string;
     typeForm: 'stake' | 'unstake';
+    storagePrice?: string;
+    isAccountRegistered?: boolean;
   }
 >;

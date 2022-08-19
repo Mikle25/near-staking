@@ -9,7 +9,6 @@ import { FAQItem, getFaqList } from 'lib/faqList';
 import Wallet from '../components/wallet';
 import Switch from '../components/switch';
 import { FormStake, FormUnstake } from '../components/form';
-import { useConnection } from '../providers';
 import { useAccount } from '../providers/account';
 import StatsInfo from '../components/statsInfo';
 
@@ -18,7 +17,7 @@ interface HomeProps {
 }
 
 const Home: FC<HomeProps> = ({ faqList }) => {
-  const { connectWallet } = useConnection();
+  const { connectWallet } = useAccount();
   const { connected, balanceStNear, balanceNear } = useAccount();
   const [isChecked, setChecked] = useState('STAKE');
 

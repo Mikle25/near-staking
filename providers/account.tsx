@@ -9,11 +9,10 @@ import {
 } from 'react';
 import { useConnection } from './connect';
 import useContract from '../hooks/useContract';
-import { utils } from 'near-api-js';
-import { toPrecision } from '../utils/helpers';
+import { formatYoctoNEARtoNear } from '../utils/helpers';
 
-// trx fees NEAR
-const RESERVED_FOR_TRX_FEES = 0.05;
+// trx fees NEAR in yoctoⓃ
+const RESERVED_FOR_TRX_FEES = 50000000000000000000000;
 
 interface InitialState {
   accountId: string;
@@ -24,6 +23,7 @@ interface InitialState {
   balanceNear: string;
   isAccountRegistered: boolean;
   storageStakingPrice: string;
+  connectWallet: () => Promise<void>;
 }
 
 const initialState = {
@@ -56,6 +56,14 @@ const AccountProvider: FC = ({ children }) => {
   const { getTokenAccountBalance, getAccountRegister, getStorageStakingPrice } =
     useContract();
 
+  // Connect wallet
+  const connectWallet = useCallback(async () => {
+    const { walletConnection } = await initialNear();
+
+    await walletConnection.requestSignIn();
+  }, [initialNear]);
+
+  // Disconnect wallet
   const disconnect = useCallback(async () => {
     const { walletConnection } = await initialNear();
 
@@ -83,22 +91,17 @@ const AccountProvider: FC = ({ children }) => {
         const respAccountRegistered = await getAccountRegister(acc.accountId);
         const respStorageStakingPrice = await getStorageStakingPrice();
 
-        const availableNearBalance = String(
-          toPrecision(
-            +utils.format.formatNearAmount(respBalance.total) -
-              +utils.format.formatNearAmount(respBalance.stateStaked) -
-              RESERVED_FOR_TRX_FEES,
-          ),
+        const availableNearBalance = formatYoctoNEARtoNear(
+          +respBalance.total - +respBalance.stateStaked - RESERVED_FOR_TRX_FEES,
         );
 
         setConnected(walletConnection.isSignedIn());
         setAccountId(acc.accountId);
         setBalanceNear(availableNearBalance);
-        setBalanceStNear(respBalanceStNear ?? '0');
+        setBalanceStNear(formatYoctoNEARtoNear(+respBalanceStNear) ?? '0');
         setAccountRegister(respAccountRegistered ?? false);
         setStorageStakingPrice(
-          utils.format.formatNearAmount(respStorageStakingPrice ?? '0', 4) ??
-            '0',
+          formatYoctoNEARtoNear(Number(respStorageStakingPrice)) ?? '0',
         );
       } catch (e) {
         console.error(e);
@@ -119,6 +122,7 @@ const AccountProvider: FC = ({ children }) => {
       balanceNear,
       isAccountRegistered,
       storageStakingPrice,
+      connectWallet,
     };
   }, [
     connected,
@@ -129,6 +133,7 @@ const AccountProvider: FC = ({ children }) => {
     balanceNear,
     isAccountRegistered,
     storageStakingPrice,
+    connectWallet,
   ]);
 
   return (

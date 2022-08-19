@@ -9,14 +9,15 @@ import useContract from '../../hooks/useContract';
 import { useInput } from '../../hooks';
 import WalletConnect from '../walletConnect';
 import { SymbolChain } from '../../config/symbolChain';
-import { numberRounding } from '../../utils/helpers';
 import FormInfo from './formInfo';
 import Switch from '../switch';
+import { useAccount } from '../../providers/account';
 
 export const FormUnstake: FormProps = (props) => {
   const { connected, balance } = props;
   const { instantWithdraw } = useContract();
   const [isChecked, setChecked] = useState('INSTANT');
+  const { isAccountRegistered, storageStakingPrice } = useAccount();
 
   const submit = useCallback(
     async ({ amount }) => {
@@ -44,7 +45,7 @@ export const FormUnstake: FormProps = (props) => {
 
   const onMax = () => {
     setValues({
-      amount: numberRounding(balance),
+      amount: balance,
     });
   };
 
@@ -93,6 +94,13 @@ export const FormUnstake: FormProps = (props) => {
           amount={values.amount}
           typeForm="unstake"
         />
+
+        {isAccountRegistered && (
+          <InfoPanel>
+            If you withdraw the entire amount, you will be refunded the amount
+            for account storage {storageStakingPrice} {SymbolChain.NEAR}
+          </InfoPanel>
+        )}
 
         {isChecked === 'DELAY' && (
           <InfoPanel>
