@@ -2,7 +2,11 @@ import { Component } from 'types';
 import { BlockProps } from '@lidofinance/lido-ui';
 import { FC } from 'react';
 
-export type WalletCardComponent = FC<BlockProps>;
+type WalletProps = {
+  switch: string;
+};
+
+export type WalletCardComponent = FC<BlockProps & WalletProps>;
 
 export type WalletCardRowComponent = Component<'div'>;
 

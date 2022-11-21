@@ -13,7 +13,7 @@ import { useAccount } from '../../providers/account';
 import { SymbolChain } from '../../config/symbolChain';
 
 const WalletButton: FC<ButtonProps> = (props) => {
-  const { onClick, ...rest } = props;
+  const { ...rest } = props;
   const { openModal } = useModal(MODAL.wallet);
   const { accountId, balanceNear } = useAccount();
 

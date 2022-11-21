@@ -12,30 +12,51 @@ import { SymbolChain } from '../../config/symbolChain';
 import FormInfo from './formInfo';
 import Switch from '../switch';
 import { useAccount } from '../../providers/account';
+import { FormikValues } from 'formik';
+import SelectCustom from './SelectCustom';
+import useSelector from '../../hooks/useSelector';
+import { useInvestments } from '../../providers/investments';
+import InstantUnstakeModal from './instantUnstakeModal';
 
-export const FormUnstake: FormProps = (props) => {
-  const { connected, balance } = props;
-  const { instantWithdraw } = useContract();
-  const [isChecked, setChecked] = useState('INSTANT');
-  const { isAccountRegistered, storageStakingPrice } = useAccount();
+export const FormUnstake: FormProps = () => {
+  const { functionCall } = useContract();
+  const [typeUnstake, setTypeUnstake] = useState('INSTANT');
+  const { connected, statsAccStakeUnstake, isInvestor } = useAccount();
+  const { validator, setValidator, isCheckedInvestor, setCheckedInvestor } =
+    useSelector();
+  const { isInvestmentsBalance } = useInvestments();
 
   const submit = useCallback(
-    async ({ amount }) => {
-      switch (isChecked) {
-        case 'INSTANT':
-          await instantWithdraw(amount);
-          break;
-        case 'DELAY':
-          console.log('Delay');
-          break;
-        default:
-      }
+    async ({ amount }: FormikValues) => {
+      typeUnstake === 'DELAY' && !isCheckedInvestor
+        ? await functionCall({
+            methodName: 'delayed_withdraw_from_validator',
+            value: amount,
+            validatorId: validator,
+          })
+        : await functionCall({
+            methodName: 'delayed_withdraw',
+            value: amount,
+          });
+
+      handleReset();
     },
-    [instantWithdraw, isChecked],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [functionCall, typeUnstake, validator],
   );
 
-  const { values, errors, handleChange, handleSubmit, setValues } = useInput({
-    balance,
+  const {
+    values,
+    errors,
+    handleChange,
+    handleSubmit,
+    setValues,
+    handleReset,
+    isValid,
+  } = useInput({
+    balance: statsAccStakeUnstake.balanceStaked.token,
+    checked: isCheckedInvestor,
+    validator,
     walletConnected: connected,
     onSubmit: submit,
     initialValues: {
@@ -45,20 +66,20 @@ export const FormUnstake: FormProps = (props) => {
 
   const onMax = () => {
     setValues({
-      amount: balance,
+      amount: statsAccStakeUnstake.balanceStaked.token,
     });
   };
 
   return (
     <>
       <Switch
-        checked={isChecked}
-        onChecked={setChecked}
+        checked={typeUnstake}
+        onChecked={setTypeUnstake}
         options={['INSTANT', 'DELAY']}
         style={{ marginTop: 0 }}
       />
 
-      {isChecked === 'INSTANT' ? (
+      {typeUnstake === 'INSTANT' ? (
         <Header>Instant Unstake</Header>
       ) : (
         <Header>Delay Unstake</Header>
@@ -66,6 +87,18 @@ export const FormUnstake: FormProps = (props) => {
 
       <FormWrapper>
         <form onSubmit={handleSubmit}>
+          {isInvestor &&
+            typeUnstake === 'DELAY' &&
+            !!isInvestmentsBalance.length && (
+              <SelectCustom
+                validators={isInvestmentsBalance}
+                setValidator={setValidator}
+                isChecked={isCheckedInvestor}
+                setChecked={setCheckedInvestor}
+                validator={validator}
+              />
+            )}
+
           <InputWrapper>
             <Input
               name="amount"
@@ -81,9 +114,16 @@ export const FormUnstake: FormProps = (props) => {
           </InputWrapper>
 
           {connected ? (
-            <Button fullwidth type="submit">
-              Submit
-            </Button>
+            typeUnstake === 'INSTANT' && isValid && !!values.amount ? (
+              <InstantUnstakeModal
+                amount={values.amount}
+                handleReset={handleReset}
+              />
+            ) : (
+              <Button fullwidth type="submit">
+                Submit
+              </Button>
+            )
           ) : (
             <WalletConnect fullwidth />
           )}
@@ -95,14 +135,15 @@ export const FormUnstake: FormProps = (props) => {
           typeForm="unstake"
         />
 
-        {isAccountRegistered && (
+        {statsAccStakeUnstake.isAccRegistered && (
           <InfoPanel>
             If you withdraw the entire amount, you will be refunded the amount
-            for account storage {storageStakingPrice} {SymbolChain.NEAR}
+            for account storage {statsAccStakeUnstake.storageStakingPrice}{' '}
+            {SymbolChain.NEAR}
           </InfoPanel>
         )}
 
-        {isChecked === 'DELAY' && (
+        {typeUnstake === 'DELAY' && (
           <InfoPanel>
             Your stake will take &#8776;4 days (8 epochs) to completely
             deactivate upon Unstaking.

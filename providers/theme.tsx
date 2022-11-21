@@ -14,7 +14,7 @@ import {
   ThemeProvider as SourceProvider,
   useSystemTheme,
 } from '@lidofinance/lido-ui';
-import BackgroundGradient from 'components/backgroundGradient';
+// import BackgroundGradient from 'components/backgroundGradient';
 import { STORAGE_THEME_AUTO_KEY, STORAGE_THEME_MANUAL_KEY } from 'config';
 import Cookies from 'js-cookie';
 
@@ -40,11 +40,6 @@ const themeMap: Record<ThemeName, Theme> = {
 export const ThemeToggleContext = createContext({} as ThemeContext);
 
 const DEFAULT_THEME = 'light';
-
-export enum THEME {
-  light = 'light',
-  dark = 'dark',
-}
 
 const ThemeProvider: FC<Props> = ({
   cookiesAutoThemeScheme,
@@ -94,9 +89,9 @@ const ThemeProvider: FC<Props> = ({
     <ThemeToggleContext.Provider value={value}>
       <SourceProvider theme={themeMap[themeName]}>
         <GlobalStyle />
-        {themeName === 'dark' && (
-          <BackgroundGradient width={1560} height={784} />
-        )}
+        {/*{themeName === 'dark' && (*/}
+        {/*  <BackgroundGradient width={1560} height={784} />*/}
+        {/*)}*/}
         {children}
       </SourceProvider>
     </ThemeToggleContext.Provider>

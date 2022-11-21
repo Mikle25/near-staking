@@ -1,19 +1,18 @@
 import { useConnection } from '../providers';
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 
-const useExplorerNear = (id: string, entity = 'accounts'): string => {
-  const { initialNear } = useConnection();
-  const [walletUrl, setWalletUrl] = useState<string>();
+// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+const useExplorerNear = () => {
+  const { configNear } = useConnection();
 
-  useEffect(() => {
-    if (initialNear) {
-      initialNear().then((e) => {
-        setWalletUrl(e.configNear.explorerUrl);
-      });
-    }
-  }, [initialNear]);
+  const generateLink = useCallback(
+    (payload: string) => `${configNear.explorerUrl}/${payload}`,
+    [configNear.explorerUrl],
+  );
 
-  return `${walletUrl}/${entity}/${id}`;
+  return {
+    generateLink,
+  };
 };
 
 export default useExplorerNear;

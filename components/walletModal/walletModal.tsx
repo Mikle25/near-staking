@@ -8,7 +8,7 @@ import {
 } from '@lidofinance/lido-ui';
 import { Address } from '@lidofinance/address';
 import { useCopyToClipboard } from 'hooks';
-import { FC, useCallback } from 'react';
+import { FC, useCallback, useMemo } from 'react';
 import {
   WalletModalContentStyle,
   WalletModalConnectedStyle,
@@ -19,11 +19,12 @@ import {
   WalletModalActionsStyle,
 } from './walletModalStyles';
 import { useAccount } from '../../providers/account';
-import useExplorerNear from '../../hooks/useExplorerNear';
+import { useConnection } from '../../providers';
 
 const WalletModal: FC<ModalProps> = (props) => {
   const { onClose } = props;
   const { accountId, disconnect } = useAccount();
+  const { configNear } = useConnection();
 
   const handleDisconnect = useCallback(() => {
     disconnect?.();
@@ -31,7 +32,11 @@ const WalletModal: FC<ModalProps> = (props) => {
   }, [disconnect, onClose]);
 
   const handleCopy = useCopyToClipboard(accountId ?? '');
-  const handleExplorerNear = useExplorerNear(accountId);
+
+  const walletLink = useMemo(() => {
+    if (!configNear) return;
+    return configNear.walletUrl;
+  }, [configNear]);
 
   return (
     <Modal title="Account" {...props}>
@@ -64,7 +69,7 @@ const WalletModal: FC<ModalProps> = (props) => {
           >
             Copy address
           </ButtonIcon>
-          <a href={handleExplorerNear} target="_blank" rel="noreferrer">
+          <a href={walletLink} target="_blank" rel="noreferrer">
             <ButtonIcon icon={<External />} size="xs" variant="ghost">
               View on Near
             </ButtonIcon>

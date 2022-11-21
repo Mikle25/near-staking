@@ -1,98 +1,100 @@
 import { useConnection } from '../providers';
-import { utils, DEFAULT_FUNCTION_CALL_GAS } from 'near-api-js';
+import { utils } from 'near-api-js';
 import { useCallback } from 'react';
+import {
+  ChangeFunctionCallOptions,
+  ViewFunctionCallOptions,
+} from 'near-api-js/lib/account';
+// import { ToastError } from '@lidofinance/lido-ui';
 
-interface UseContractMethods {
-  stake: (value: string) => void;
-  instantWithdraw: (value: string) => void;
-  delayWithdraw: (value: string) => void;
-  // withdraw: (value: string) => void;
-  getTokenAccountBalance: (accountId: string) => Promise<string>;
-  getTokenSupply: () => Promise<string>;
-  getManagementFundAmount: () => Promise<string>;
-  getAvailableForStakingBalance: () => Promise<string>;
-  getAccountRegister: (accountId: string) => Promise<boolean | undefined>;
-  getStorageStakingPrice: () => Promise<string | undefined>;
-}
+const DEF_GAS = '300000000000000';
 
-const useContract = (): UseContractMethods => {
+type SendMethods =
+  | 'deposit'
+  | 'deposit_on_validator'
+  | 'instant_withdraw'
+  | 'delayed_withdraw'
+  | 'delayed_withdraw_from_validator'
+  | 'take_delayed_withdrawal';
+
+type ViewMethods =
+  | 'get_total_token_supply'
+  | 'is_account_registered'
+  | 'get_storage_staking_price'
+  | 'is_investor'
+  | 'can_take_delayed_withdrawal'
+  | 'get_investor_investment_info'
+  | 'get_validator_info_registry'
+  | 'get_account_balance'
+  | 'get_management_fund'
+  | 'get_epoch_quantity_to_take_delayed_withdrawal';
+
+// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+const useContract = () => {
   const { initialNear } = useConnection();
 
-  const stake = useCallback(
-    async (value: string) => {
-      const { contract } = await initialNear();
-
-      // const acc = walletConnection.account();
-
-      // await acc.functionCall({
-      //   contractId: contract_id,
-      //   methodName: 'deposit',
-      //   args: { amount: utils.format.parseNearAmount(value) },
-      //   gas: DEFAULT_FUNCTION_CALL_GAS,
-      //   attachedDeposit: utils.format.parseNearAmount(value),
-      // });
-
-      await contract?.deposit?.(
-        {
-          amount: utils.format.parseNearAmount(value),
-        },
-        DEFAULT_FUNCTION_CALL_GAS,
-        utils.format.parseNearAmount(value) ?? '0',
-      );
-    },
-    [initialNear],
-  );
-
-  const instantWithdraw = useCallback(
-    async (value: string) => {
-      const { contract_id, walletConnection } = await initialNear();
-
-      await walletConnection.account().functionCall({
-        contractId: contract_id,
-        methodName: 'instant_withdraw',
-        args: { yocto_token_amount: utils.format.parseNearAmount(value) },
-        gas: DEFAULT_FUNCTION_CALL_GAS,
-      });
-
-      // await contract.instant_withdraw?.(
-      //   {
-      //     yocto_token_amount: utils.format.parseNearAmount(value),
-      //   },
-      //   DEFAULT_FUNCTION_CALL_GAS,
-      // );
-    },
-    [initialNear],
-  );
-
-  const delayWithdraw = useCallback(
-    async (value: string) => {
-      const { contract_id, walletConnection } = await initialNear();
-
-      await walletConnection.account().functionCall({
-        contractId: contract_id,
-        methodName: 'withdraw',
-        args: { yocto_token_amount: utils.format.parseNearAmount(value) },
-        gas: DEFAULT_FUNCTION_CALL_GAS,
-      });
-
-      // await contract.withdraw?.(
-      //   { yocto_token_amount: utils.format.parseNearAmount(value) },
-      //   DEFAULT_FUNCTION_CALL_GAS,
-      // );
-    },
-    [initialNear],
-  );
-
-  const getTokenAccountBalance = useCallback(
-    async (accountId: string) => {
+  const functionCall = useCallback(
+    async (props: {
+      methodName: SendMethods;
+      value: string;
+      validatorId?: string;
+    }) => {
       const { walletConnection, contract_id } = await initialNear();
 
+      const value = utils.format.parseNearAmount(props.value);
+
+      const options: ChangeFunctionCallOptions = {
+        contractId: contract_id,
+        methodName: props.methodName,
+        gas: DEF_GAS,
+        args: {},
+      };
+
+      switch (props.methodName) {
+        case 'deposit':
+          options.args = {
+            amount: value,
+          };
+          options.attachedDeposit = value;
+          break;
+        case 'deposit_on_validator':
+          options.args = {
+            near_amount: value,
+            validator_account_id: props.validatorId,
+          };
+          options.attachedDeposit = utils.format.parseNearAmount(
+            String(Number(props.value) + 0.1),
+          );
+          break;
+        case 'delayed_withdraw_from_validator':
+          options.args = {
+            near_amount: value,
+            validator_account_id: props.validatorId,
+          };
+          options.attachedDeposit = value;
+          break;
+        case 'instant_withdraw':
+          options.args = {
+            token_amount: value,
+          };
+          break;
+        case 'delayed_withdraw':
+          options.args = {
+            token_amount: value,
+          };
+          options.attachedDeposit = value;
+          break;
+        case 'take_delayed_withdrawal':
+          options.args = {
+            delayed_withdrawal_account_id: value,
+          };
+          options.attachedDeposit = value;
+          break;
+        default:
+      }
+
       try {
-        return await walletConnection
-          .account()
-          .viewFunction(contract_id, 'get_token_account_balance', {
-            account_id: accountId,
-          });
+        return await walletConnection.account().functionCall(options);
       } catch (e) {
         console.error(e);
       }
@@ -100,50 +102,41 @@ const useContract = (): UseContractMethods => {
     [initialNear],
   );
 
-  const getTokenSupply = useCallback(async () => {
-    const { walletConnection, contract_id } = await initialNear();
+  const functionView = useCallback(
+    async (methodName: ViewMethods, elem?: string) => {
+      const { walletConnection, contract_id } = await initialNear();
 
-    try {
-      return await walletConnection
-        .account()
-        .viewFunction(contract_id, 'get_total_token_supply');
-    } catch (e) {
-      console.error(e);
-    }
-  }, [initialNear]);
+      const options: ViewFunctionCallOptions = {
+        contractId: contract_id,
+        methodName: methodName,
+        args: {},
+      };
 
-  const getManagementFundAmount = useCallback(async () => {
-    const { walletConnection, contract_id } = await initialNear();
-
-    try {
-      return await walletConnection
-        .account()
-        .viewFunction(contract_id, 'get_management_fund_amount');
-    } catch (e) {
-      console.error(e);
-    }
-  }, [initialNear]);
-
-  const getAvailableForStakingBalance = useCallback(async () => {
-    const { walletConnection, contract_id } = await initialNear();
-
-    try {
-      return await walletConnection
-        .account()
-        .viewFunction(contract_id, 'get_available_for_staking_balance');
-    } catch (e) {
-      console.error(e);
-    }
-  }, [initialNear]);
-
-  const getAccountRegister = useCallback(
-    async (accountId: string) => {
-      const { contract } = await initialNear();
+      switch (methodName) {
+        case 'get_account_balance':
+        case 'is_account_registered':
+        case 'is_investor':
+        case 'get_investor_investment_info':
+        case 'get_epoch_quantity_to_take_delayed_withdrawal':
+          options.args = {
+            account_id: elem,
+          };
+          break;
+        case 'get_storage_staking_price':
+        case 'get_total_token_supply':
+        case 'get_management_fund':
+        case 'get_validator_info_registry':
+          break;
+        case 'can_take_delayed_withdrawal':
+          options.args = {
+            delayed_withdrawal_account_id: elem,
+          };
+          break;
+        default:
+      }
 
       try {
-        return await contract.is_account_registered?.({
-          account_id: accountId,
-        });
+        return await walletConnection.account().viewFunctionV2(options);
       } catch (e) {
         console.error(e);
       }
@@ -151,27 +144,248 @@ const useContract = (): UseContractMethods => {
     [initialNear],
   );
 
-  const getStorageStakingPrice = useCallback(async () => {
-    const { contract } = await initialNear();
+  // TODO change methods
+  // const deposit = useCallback(
+  //   async (value: string) => {
+  //     const { contract } = await initialNear();
+  //
+  //     await contract.deposit?.(
+  //       { amount: utils.format.parseNearAmount(value) },
+  //       DEF_GAS,
+  //       utils.format.parseNearAmount(value) ?? '',
+  //     );
+  //   },
+  //   [initialNear],
+  // );
+  //
+  // const depositOnValidator = useCallback(
+  //   async (value: string, validatorId: string) => {
+  //     const { contract } = await initialNear();
+  //
+  //     await contract.deposit_on_validator?.(
+  //       {
+  //         near_amount: utils.format.parseNearAmount(value),
+  //         validator_account_id: validatorId,
+  //       },
+  //       DEF_GAS,
+  //       utils.format.parseNearAmount(String(Number(value) + 1)) ?? '0',
+  //     );
+  //   },
+  //   [initialNear],
+  // );
+  //
+  // const instantWithdraw = useCallback(
+  //   async (value: string) => {
+  //     const { walletConnection, contract_id } = await initialNear();
+  //
+  //     try {
+  //       // return await contract.instant_withdraw?.(
+  //       //   {
+  //       //     token_amount: utils.format.parseNearAmount(value),
+  //       //   },
+  //       //   DEF_GAS,
+  //       // );
+  //       const a = await walletConnection.account().functionCall({
+  //         contractId: contract_id,
+  //         methodName: 'instant_withdraw',
+  //         args: {
+  //           token_amount: utils.format.parseNearAmount(value),
+  //         },
+  //         gas: DEF_GAS,
+  //       });
+  //
+  //       return a;
+  //     } catch (e) {
+  //       console.log(e);
+  //     }
+  //   },
+  //   [initialNear],
+  // );
+  //
+  // const delayWithdraw = useCallback(
+  //   async (value: string) => {
+  //     const { contract } = await initialNear();
+  //
+  //     try {
+  //       await contract.delayed_withdraw?.(
+  //         { token_amount: utils.format.parseNearAmount(value) },
+  //         DEF_GAS,
+  //         utils.format.parseNearAmount(value) ?? '',
+  //       );
+  //     } catch (e) {
+  //       console.log(e);
+  //     }
+  //   },
+  //   [initialNear],
+  // );
+  //
+  // const delayWithdrawFromValidator = useCallback(
+  //   async (value: string, validatorId: string) => {
+  //     const { contract } = await initialNear();
+  //
+  //     await contract.delayed_withdraw_from_validator?.(
+  //       {
+  //         near_amount: utils.format.parseNearAmount(value),
+  //         validator_account_id: validatorId,
+  //       },
+  //       DEF_GAS,
+  //       utils.format.parseNearAmount(value) ?? '',
+  //     );
+  //   },
+  //   [initialNear],
+  // );
 
-    try {
-      return await contract.get_storage_staking_price_per_additional_token_account?.();
-    } catch (e) {
-      console.error(e);
-    }
-  }, [initialNear]);
+  // TODO view methods
+  // const getTokenAccountBalance = useCallback(
+  //   async (accountId: string) => {
+  //     const { contract } = await initialNear();
+  //
+  //     try {
+  //       return await contract.get_account_balance?.({ account_id: accountId });
+  //     } catch (e) {
+  //       console.log(e);
+  //       // ToastError();
+  //     }
+  //   },
+  //   [initialNear],
+  // );
+  //
+  // const getManagementFoundAmount = useCallback(async () => {
+  //   const { contract } = await initialNear();
+  //
+  //   try {
+  //     return await contract.get_management_fund_amount?.();
+  //   } catch (e) {
+  //     console.log(e);
+  //   }
+  // }, [initialNear]);
+  //
+  // const getTotalTokenSupply = useCallback(async () => {
+  //   const { contract } = await initialNear();
+  //   try {
+  //     return await contract.get_total_token_supply?.();
+  //   } catch (e) {
+  //     console.log(e);
+  //   }
+  // }, [initialNear]);
+  //
+  // const isAccountRegistered = useCallback(
+  //   async (accountId: string) => {
+  //     const { contract } = await initialNear();
+  //
+  //     try {
+  //       return await contract.is_account_registered?.({
+  //         account_id: accountId,
+  //       });
+  //     } catch (e) {
+  //       console.log(e);
+  //     }
+  //   },
+  //   [initialNear],
+  // );
+  //
+  // const getStorageStakingPrice = useCallback(async () => {
+  //   const { contract } = await initialNear();
+  //
+  //   try {
+  //     return await contract.get_storage_staking_price?.();
+  //   } catch (e) {
+  //     console.log(e);
+  //   }
+  // }, [initialNear]);
+  //
+  // const getAvailableForStakingBalance = useCallback(async () => {
+  //   const { contract } = await initialNear();
+  //
+  //   try {
+  //     return await contract.get_available_for_staking_balance?.();
+  //   } catch (e) {
+  //     console.log(e);
+  //   }
+  // }, [initialNear]);
+  //
+  // const getManagementFund = useCallback(async () => {
+  //   const { contract } = await initialNear();
+  //
+  //   try {
+  //     return await contract.get_management_fund?.();
+  //   } catch (e) {
+  //     console.log(e);
+  //   }
+  // }, [initialNear]);
+  //
+  // const getInvestor = useCallback(
+  //   async (accountId: string) => {
+  //     const { contract } = await initialNear();
+  //
+  //     try {
+  //       return await contract.is_investor?.({ account_id: accountId });
+  //     } catch (e) {
+  //       console.log(e);
+  //     }
+  //   },
+  //   [initialNear],
+  // );
+  //
+  // const canTakeDelayedWithdrawal = useCallback(
+  //   async (accountId: string) => {
+  //     const { contract } = await initialNear();
+  //
+  //     try {
+  //       return await contract.can_take_delayed_withdrawal?.({
+  //         delayed_withdrawal_account_id: accountId,
+  //       });
+  //     } catch (e) {
+  //       console.log(e);
+  //     }
+  //   },
+  //   [initialNear],
+  // );
+  //
+  // const getInvestorInvestments = useCallback(
+  //   async (accountId: string) => {
+  //     const { contract } = await initialNear();
+  //
+  //     try {
+  //       return await contract.get_investor_investment_info?.({
+  //         account_id: accountId,
+  //       });
+  //     } catch (e) {
+  //       console.log(e);
+  //     }
+  //   },
+  //   [initialNear],
+  // );
+  //
+  // const getValidatorInfo = useCallback(async () => {
+  //   const { contract } = await initialNear();
+  //
+  //   try {
+  //     return await contract.get_validator_info_registry?.();
+  //   } catch (e) {
+  //     console.log(e);
+  //   }
+  // }, [initialNear]);
 
   return {
-    stake,
-    instantWithdraw,
-    delayWithdraw,
-    // withdraw,
-    getTokenAccountBalance,
-    getManagementFundAmount,
-    getTokenSupply,
-    getAvailableForStakingBalance,
-    getAccountRegister,
-    getStorageStakingPrice,
+    // deposit,
+    // depositOnValidator,
+    // instantWithdraw,
+    // delayWithdraw,
+    // delayWithdrawFromValidator,
+    // getTokenAccountBalance,
+    // getManagementFoundAmount,
+    // getTotalTokenSupply,
+    // isAccountRegistered,
+    // getStorageStakingPrice,
+    // getAvailableForStakingBalance,
+    // getInvestor,
+    // canTakeDelayedWithdrawal,
+    // getInvestorInvestments,
+    // getValidatorInfo,
+    // getManagementFund,
+    functionCall,
+    functionView,
   };
 };
 

@@ -1,5 +1,6 @@
 import styled from 'styled-components';
-import { Box, Input } from '@lidofinance/lido-ui';
+import { Box } from '@lidofinance/lido-ui';
+import { Option as OptionLd, Select as SelectLd } from '@lidofinance/select';
 
 const FormWrapper = styled.div`
   display: flex;
@@ -17,10 +18,6 @@ const InputWrapper = styled.div`
   margin-bottom: ${({ theme }) => theme.spaceMap.md}px;
 `;
 
-const CustomInput = styled(Input)`
-  z-index: 10;
-`;
-
 const InfoPanel = styled(Box)`
   padding: 20px;
   border-radius: 10px;
@@ -28,4 +25,60 @@ const InfoPanel = styled(Box)`
   color: #273852;
 `;
 
-export { Header, InputWrapper, CustomInput, FormWrapper, InfoPanel };
+const SelectWrapper = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  margin-bottom: ${({ theme }) => theme.spaceMap.md}px;
+`;
+
+const Select = styled(SelectLd)`
+  width: 100%;
+  & input {
+    text-transform: capitalize;
+  }
+`;
+
+const Option = styled(OptionLd)`
+  text-transform: capitalize;
+`;
+
+const ModalContent = styled.div<{
+  justifyContent?: 'center' | 'space-between';
+}>`
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: ${({ justifyContent }) => justifyContent ?? 'space-between'};
+  gap: 10px;
+  height: 220px;
+`;
+
+const ModalContentBlock = styled.div`
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+`;
+
+const ModalRespStatus = styled.div`
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+`;
+
+export {
+  Header,
+  InputWrapper,
+  FormWrapper,
+  InfoPanel,
+  Option,
+  Select,
+  SelectWrapper,
+  ModalContent,
+  ModalContentBlock,
+  ModalRespStatus,
+};

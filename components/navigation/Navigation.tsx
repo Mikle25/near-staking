@@ -13,8 +13,8 @@ const getRoutes = () => {
       icon: <Stake />,
     },
     // {
-    //   name: 'Defi',
-    //   path: '/defi',
+    //   name: 'Invest',
+    //   path: '/invest',
     //   icon: <DefiIcon />,
     // },
   ];

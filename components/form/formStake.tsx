@@ -1,12 +1,6 @@
 import React, { useCallback } from 'react';
-import { Button } from '@lidofinance/lido-ui';
-import {
-  CustomInput,
-  FormWrapper,
-  Header,
-  InfoPanel,
-  InputWrapper,
-} from './FormStyles';
+import { Button, Input } from '@lidofinance/lido-ui';
+import { FormWrapper, Header, InfoPanel, InputWrapper } from './FormStyles';
 import MaxButton from '../maxButton';
 import type { FormProps } from './types';
 import { useInput } from '../../hooks';
@@ -17,21 +11,36 @@ import Near from '../../assets/icons/near.svg';
 import WalletConnect from '../walletConnect';
 import FormInfo from './formInfo';
 import { useAccount } from '../../providers/account';
+import { FormikValues } from 'formik';
+import SelectCustom from './SelectCustom';
+import useSelector from '../../hooks/useSelector';
+import { useInvestments } from '../../providers/investments';
 
-export const FormStake: FormProps = (props) => {
-  const { connected, balance } = props;
-  const { stake } = useContract();
-  const { isAccountRegistered, storageStakingPrice } = useAccount();
+export const FormStake: FormProps = () => {
+  const { functionCall } = useContract();
+  const { balanceNear, connected, statsAccStakeUnstake, isInvestor } =
+    useAccount();
+  const { validators } = useInvestments();
+  const { isCheckedInvestor, validator, setValidator, setCheckedInvestor } =
+    useSelector();
 
   const onSubmit = useCallback(
-    async ({ amount }) => {
-      await stake(amount);
+    async ({ amount }: FormikValues) => {
+      !isCheckedInvestor
+        ? await functionCall({
+            methodName: 'deposit_on_validator',
+            value: amount,
+            validatorId: validator,
+          })
+        : await functionCall({ methodName: 'deposit', value: amount });
     },
-    [stake],
+    [isCheckedInvestor, functionCall, validator],
   );
 
   const { values, errors, handleChange, handleSubmit, setValues } = useInput({
-    balance,
+    balance: balanceNear,
+    checked: isCheckedInvestor,
+    validator,
     walletConnected: connected,
     onSubmit: onSubmit,
     initialValues: {
@@ -41,17 +50,28 @@ export const FormStake: FormProps = (props) => {
 
   const onMax = () => {
     setValues({
-      amount: balance,
+      amount: balanceNear,
     });
   };
 
   return (
     <>
       <Header>Stake</Header>
+
       <FormWrapper>
         <form onSubmit={handleSubmit}>
+          {isInvestor && (
+            <SelectCustom
+              validators={validators}
+              validator={validator}
+              setValidator={setValidator}
+              isChecked={isCheckedInvestor}
+              setChecked={setCheckedInvestor}
+            />
+          )}
+
           <InputWrapper>
-            <CustomInput
+            <Input
               name="amount"
               fullwidth
               placeholder="0"
@@ -76,14 +96,15 @@ export const FormStake: FormProps = (props) => {
         <FormInfo
           amount={values.amount}
           symbol={SymbolChain.EX_NEAR}
-          storagePrice={storageStakingPrice}
-          isAccountRegistered={isAccountRegistered}
+          storagePrice={statsAccStakeUnstake?.storageStakingPrice}
+          isAccountRegistered={statsAccStakeUnstake?.isAccRegistered}
           typeForm="stake"
         />
 
-        {!isAccountRegistered && connected && (
+        {!statsAccStakeUnstake?.isAccRegistered && connected && (
           <InfoPanel>
-            Storage account price {storageStakingPrice} {SymbolChain.NEAR}
+            Storage account price {statsAccStakeUnstake.storageStakingPrice}
+            {SymbolChain.NEAR}
           </InfoPanel>
         )}
       </FormWrapper>

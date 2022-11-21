@@ -6,3 +6,4 @@ export * from './useExchangeRate';
 export * from './useContract';
 export * from './useExplorerNear';
 export * from './useRequest';
+export * from './useSelector';

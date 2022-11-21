@@ -1,15 +1,6 @@
 import React from 'react';
-import { Component } from 'types';
 import { SwitchWrapper, Handle, Label } from './SwitchStyle';
-
-export type TSwitch = Component<
-  'section',
-  {
-    checked: string;
-    onChecked: (arg: string) => void;
-    options: string[];
-  }
->;
+import { TSwitch } from './type';
 
 const Switch: TSwitch = ({ checked, onChecked, options, ...rest }) => (
   <SwitchWrapper {...rest}>
@@ -26,5 +17,7 @@ const Switch: TSwitch = ({ checked, onChecked, options, ...rest }) => (
     ))}
   </SwitchWrapper>
 );
+
+Switch.displayName = 'Switch';
 
 export default Switch;

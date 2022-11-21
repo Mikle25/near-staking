@@ -4,10 +4,12 @@ import * as yup from 'yup';
 interface UseInputProps extends FormikConfig<FormikValues> {
   balance: string;
   walletConnected: boolean;
+  checked?: boolean;
+  validator?: string;
 }
 
 export const useInput = (props: UseInputProps): FormikValues => {
-  const { balance, walletConnected } = props;
+  const { balance, walletConnected, checked, validator } = props;
 
   const validationSchema = yup.object().shape({
     amount: yup
@@ -16,6 +18,9 @@ export const useInput = (props: UseInputProps): FormikValues => {
         'walletConnected',
         'Please connect your wallet',
         () => walletConnected,
+      )
+      .test('checkedValidator', 'Please select a validator', () =>
+        !checked ? !!validator : true,
       )
       .required('Amount is required')
       .typeError('Amount must be a number')
