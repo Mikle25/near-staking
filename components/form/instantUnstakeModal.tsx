@@ -9,7 +9,12 @@ import {
   Link,
 } from '@lidofinance/lido-ui';
 import { useAccount } from '../../providers/account';
-import { ModalContent, ModalContentBlock, ModalRespStatus } from './FormStyles';
+import {
+  FieldAmount,
+  ModalContent,
+  ModalContentBlock,
+  ModalRespStatus,
+} from './FormStyles';
 import useExplorerNear from '../../hooks/useExplorerNear';
 import TokenIcon from '../tokenIcon';
 import iconNear from '../../assets/icons/near.svg';
@@ -81,7 +86,7 @@ const InstantUnstakeModal: FC<InstantUnstakeProps> = ({
 
   return (
     <>
-      <Button onClick={() => setOpen(true)} fullwidth>
+      <Button type="submit" onClick={() => setOpen(true)} fullwidth>
         Submit
       </Button>
       <Modal
@@ -96,18 +101,10 @@ const InstantUnstakeModal: FC<InstantUnstakeProps> = ({
               <Text size="sm">The funds will be unlocked right away.</Text>
             </ModalContentBlock>
 
-            <div
-              style={{
-                display: 'flex',
-                gap: '10px',
-                padding: '10px 5px',
-                borderRadius: '10px',
-                background: 'rgba(255, 255, 255, 0.05)',
-              }}
-            >
+            <FieldAmount>
               <Text size="md">Unstake: {amount}</Text>
               <TokenIcon icon={iconNear} />
-            </div>
+            </FieldAmount>
 
             <Text size="sm">Slippage: 1%</Text>
 

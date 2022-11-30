@@ -23,19 +23,27 @@ const Providers: FC<Props> = ({
     cookiesAutoThemeScheme={cookiesAutoThemeScheme}
     cookiesManualThemeScheme={cookiesManualThemeScheme}
   >
-    {typeof window !== 'undefined' ? (
-      <WalletConnectProvider config={config}>
-        <StatisticProvider config={config}>
-          <AccountProvider>
-            <ModalProvider>{children}</ModalProvider>
-          </AccountProvider>
-        </StatisticProvider>
-      </WalletConnectProvider>
-    ) : (
+    {/*{typeof window !== 'undefined' ? (*/}
+    {/*  <WalletConnectProvider config={config}>*/}
+    {/*    <StatisticProvider config={config}>*/}
+    {/*      <AccountProvider>*/}
+    {/*        <ModalProvider>{children}</ModalProvider>*/}
+    {/*      </AccountProvider>*/}
+    {/*    </StatisticProvider>*/}
+    {/*  </WalletConnectProvider>*/}
+    {/*) : (*/}
+    {/*  <StatisticProvider config={config}>*/}
+    {/*    <ModalProvider>{children}</ModalProvider>*/}
+    {/*  </StatisticProvider>*/}
+    {/*)}*/}
+
+    <WalletConnectProvider config={config}>
       <StatisticProvider config={config}>
-        <ModalProvider>{children}</ModalProvider>
+        <AccountProvider>
+          <ModalProvider>{children}</ModalProvider>
+        </AccountProvider>
       </StatisticProvider>
-    )}
+    </WalletConnectProvider>
   </ThemeProvider>
 );
 

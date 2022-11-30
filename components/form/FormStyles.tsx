@@ -70,6 +70,14 @@ const ModalRespStatus = styled.div`
   gap: 20px;
 `;
 
+const FieldAmount = styled.div`
+  display: flex;
+  gap: 10px;
+  padding: 10px 5px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+`;
+
 export {
   Header,
   InputWrapper,
@@ -81,4 +89,5 @@ export {
   ModalContent,
   ModalContentBlock,
   ModalRespStatus,
+  FieldAmount,
 };

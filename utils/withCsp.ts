@@ -18,12 +18,7 @@ export const contentSecurityPolicy = {
     fontSrc: ["'self'", 'https://fonts.gstatic.com', ...trustedHosts],
     imgSrc: ["'self'", 'data:', ...trustedHosts],
     scriptSrc: ["'self'", "'unsafe-eval'", "'unsafe-inline'", ...trustedHosts],
-    connectSrc: [
-      "'self'",
-      'wss://*.walletconnect.org',
-      'https://*.walletconnect.org',
-      ...trustedHosts,
-    ],
+    connectSrc: ["'self'", ...trustedHosts],
     prefetchSrc: ["'self'", ...trustedHosts],
     formAction: ["'self'", ...trustedHosts],
     frameAncestors: ['*'],

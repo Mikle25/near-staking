@@ -3,12 +3,9 @@ const contractId = process.env.CONTRACT_NAME;
 const apiStats = process.env.API_STATS;
 const networkChain = process.env.NETWORK_CHAIN;
 
-// const defaultChain = process.env.DEFAULT_CHAIN;
-// const supportedChains = process.env.SUPPORTED_CHAINS;
-
-// const cspTrustedHosts = process.env.CSP_TRUSTED_HOSTS;
-// const cspReportOnly = process.env.CSP_REPORT_ONLY;
-// const cspReportUri = process.env.CSP_REPORT_URI;
+const cspTrustedHosts = process.env.CSP_TRUSTED_HOSTS;
+const cspReportOnly = process.env.CSP_REPORT_ONLY;
+const cspReportUri = process.env.CSP_REPORT_URI;
 
 module.exports = {
   basePath,
@@ -35,9 +32,9 @@ module.exports = {
   },
   serverRuntimeConfig: {
     basePath,
-    // cspTrustedHosts,
-    // cspReportOnly,
-    // cspReportUri,
+    cspTrustedHosts,
+    cspReportOnly,
+    cspReportUri,
   },
   publicRuntimeConfig: {
     networkChain,
