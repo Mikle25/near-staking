@@ -6,6 +6,7 @@ import {
   ViewFunctionCallOptions,
 } from 'near-api-js/lib/account';
 // import { ToastError } from '@lidofinance/lido-ui';
+// import { handleError } from "../utils";
 
 const DEF_GAS = '300000000000000';
 
@@ -19,15 +20,15 @@ type SendMethods =
 
 type ViewMethods =
   | 'get_total_token_supply'
-  | 'is_account_registered'
   | 'get_storage_staking_price'
-  | 'is_investor'
+  | 'get_current_epoch_height'
   | 'can_take_delayed_withdrawal'
-  | 'get_investor_investment_info'
-  | 'get_validator_info_registry'
+  | 'get_investor_investment'
+  | 'get_validator_registry'
   | 'get_account_balance'
-  | 'get_management_fund'
-  | 'get_epoch_quantity_to_take_delayed_withdrawal';
+  | 'get_fund'
+  | 'get_delayed_withdrawal_details'
+  | 'get_full';
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 const useContract = () => {
@@ -42,6 +43,9 @@ const useContract = () => {
       const { walletConnection, contract_id } = await initialNear();
 
       const value = utils.format.parseNearAmount(props.value);
+      const attachedDeposit = utils.format.parseNearAmount(
+        String(Number(props.value) + 0.1),
+      );
 
       const options: ChangeFunctionCallOptions = {
         contractId: contract_id,
@@ -53,18 +57,16 @@ const useContract = () => {
       switch (props.methodName) {
         case 'deposit':
           options.args = {
-            amount: value,
+            near_amount: value,
           };
-          options.attachedDeposit = value;
+          options.attachedDeposit = attachedDeposit;
           break;
         case 'deposit_on_validator':
           options.args = {
             near_amount: value,
             validator_account_id: props.validatorId,
           };
-          options.attachedDeposit = utils.format.parseNearAmount(
-            String(Number(props.value) + 0.1),
-          );
+          options.attachedDeposit = attachedDeposit;
           break;
         case 'delayed_withdraw_from_validator':
           options.args = {
@@ -96,7 +98,9 @@ const useContract = () => {
       try {
         return await walletConnection.account().functionCall(options);
       } catch (e) {
-        console.error(e);
+        // handleError(e);
+        // const error = String(e).match(/Smart contract panicked:\s*([\w+\s]+.)/);
+        // ToastError(error?.[1]);
       }
     },
     [initialNear],
@@ -114,18 +118,18 @@ const useContract = () => {
 
       switch (methodName) {
         case 'get_account_balance':
-        case 'is_account_registered':
-        case 'is_investor':
-        case 'get_investor_investment_info':
-        case 'get_epoch_quantity_to_take_delayed_withdrawal':
+        case 'get_investor_investment':
+        case 'get_delayed_withdrawal_details':
+        case 'get_full':
           options.args = {
             account_id: elem,
           };
           break;
         case 'get_storage_staking_price':
         case 'get_total_token_supply':
-        case 'get_management_fund':
-        case 'get_validator_info_registry':
+        case 'get_fund':
+        case 'get_validator_registry':
+        case 'get_current_epoch_height':
           break;
         case 'can_take_delayed_withdrawal':
           options.args = {
@@ -135,11 +139,13 @@ const useContract = () => {
         default:
       }
 
-      try {
-        return await walletConnection.account().viewFunctionV2(options);
-      } catch (e) {
-        console.error(e);
-      }
+      // try {
+      //   return await walletConnection.account().viewFunctionV2(options);
+      // } catch (e) {
+      //   console.error(e);
+      // }
+
+      return await walletConnection.account().viewFunctionV2(options);
     },
     [initialNear],
   );

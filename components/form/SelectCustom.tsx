@@ -7,12 +7,20 @@ const SelectCustom: CustomSelectProps = ({
   setValidator,
   setChecked,
   isChecked,
-  // validator,
 }) => {
   const handleChange = (value: OptionValue) => {
-    // const a = validators.find((e) => e.account_id === value);
+    const a = validators.find((e) => e.accountId === value);
 
-    setValidator(String(value));
+    if (a) {
+      setValidator(a);
+    } else {
+      setValidator({
+        accountId: '',
+        balance: '0',
+      });
+    }
+
+    // setValidator(String(value));
   };
   // const [choosedElem, setChoosedElem] = useState('');
   // const [openMenu, setOpenMenu] = useState(false);
@@ -22,32 +30,14 @@ const SelectCustom: CustomSelectProps = ({
       <Select
         label="Validator select"
         onChange={handleChange}
-        disabled={isChecked}
+        disabled={!isChecked}
       >
         {validators.map((e) => (
-          <Option value={e.account_id} key={e.account_id}>
-            {e.account_id}
+          <Option value={e.accountId} key={e.accountId}>
+            {e.accountId}
           </Option>
         ))}
       </Select>
-
-      {/*<Select>*/}
-      {/*  <SelectorField onClick={() => setOpenMenu(true)}>*/}
-      {/*    {choosedElem}*/}
-      {/*  </SelectorField>*/}
-      {/*  <SelectMenu>*/}
-      {/*    {validators.map((e) => (*/}
-      {/*      <div*/}
-      {/*        onClick={() => setChoosedElem(e.account_id)}*/}
-      {/*        key={e.account_id}*/}
-      {/*        style={{ display: 'flex', justifyContent: 'space-between' }}*/}
-      {/*      >*/}
-      {/*        <span>{e.account_id}</span>*/}
-      {/*        <span>{e.investment_staked_balance}</span>*/}
-      {/*      </div>*/}
-      {/*    ))}*/}
-      {/*  </SelectMenu>*/}
-      {/*</Select>*/}
 
       <Checkbox onChange={() => setChecked(!isChecked)} />
     </SelectWrapper>

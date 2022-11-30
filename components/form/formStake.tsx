@@ -18,19 +18,18 @@ import { useInvestments } from '../../providers/investments';
 
 export const FormStake: FormProps = () => {
   const { functionCall } = useContract();
-  const { balanceNear, connected, statsAccStakeUnstake, isInvestor } =
-    useAccount();
-  const { validators } = useInvestments();
+  const { balanceNear, connected, statsAccStakeUnstake } = useAccount();
+  const { allValidators } = useInvestments();
   const { isCheckedInvestor, validator, setValidator, setCheckedInvestor } =
     useSelector();
 
   const onSubmit = useCallback(
     async ({ amount }: FormikValues) => {
-      !isCheckedInvestor
+      isCheckedInvestor
         ? await functionCall({
             methodName: 'deposit_on_validator',
             value: amount,
-            validatorId: validator,
+            validatorId: validator.accountId,
           })
         : await functionCall({ methodName: 'deposit', value: amount });
     },
@@ -39,8 +38,8 @@ export const FormStake: FormProps = () => {
 
   const { values, errors, handleChange, handleSubmit, setValues } = useInput({
     balance: balanceNear,
-    checked: isCheckedInvestor,
-    validator,
+    checked: !isCheckedInvestor,
+    validator: validator.accountId,
     walletConnected: connected,
     onSubmit: onSubmit,
     initialValues: {
@@ -60,9 +59,9 @@ export const FormStake: FormProps = () => {
 
       <FormWrapper>
         <form onSubmit={handleSubmit}>
-          {isInvestor && (
+          {statsAccStakeUnstake?.isInvestor && (
             <SelectCustom
-              validators={validators}
+              validators={allValidators}
               validator={validator}
               setValidator={setValidator}
               isChecked={isCheckedInvestor}

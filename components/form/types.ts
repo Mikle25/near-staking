@@ -20,17 +20,13 @@ export type FormInfoProps = Component<
   }
 >;
 
-type Validator = { account_id: string; balance: string };
-
 export type CustomSelectProps = Component<
   'div',
   {
-    validators: Validators[] | Validator[];
-    setValidator: (value: string) => void;
-    // setValidator: (props: Validator) => void;
+    validators: Validators[];
+    setValidator: (props: Validators) => void;
     isChecked: boolean;
     setChecked: (val: boolean) => void;
-    validator?: string | null | undefined;
-    // validator?: Validator;
+    validator: Validators;
   }
 >;

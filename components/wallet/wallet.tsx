@@ -19,13 +19,15 @@ import {
   WalletDirection,
 } from './WalletStyles';
 import { useInvestments } from '../../providers/investments';
+import useTimer from '../../hooks/useTimer';
 // import { utils } from 'near-api-js';
 
 const Wallet: WalletComponent = (props) => {
-  const { accountId, loading, balanceNear, statsAccStakeUnstake, isInvestor } =
+  const { accountId, loading, balanceNear, statsAccStakeUnstake } =
     useAccount();
-  const { totalInvestment, isInvestmentsBalance } = useInvestments();
+  const { totalInvestment, investmentValidators } = useInvestments();
   const { stats } = useStats();
+  const time = useTimer(statsAccStakeUnstake.delayedWithdrawalDetails.epoch);
 
   return (
     <WalletCard {...props}>
@@ -45,17 +47,17 @@ const Wallet: WalletComponent = (props) => {
       <WalletCardRow>
         <WalletCardBalance
           small
-          title={`Staked balance ${SymbolChain.EX_NEAR}`}
+          title={`Staked balance`}
           loading={loading}
           value={
             <div>
               <FormatToken
-                balance={statsAccStakeUnstake.balanceStaked.token}
+                balance={statsAccStakeUnstake.balanceStaked.totalToken}
                 symbol={SymbolChain.EX_NEAR}
               />
               <div>
                 <FormatToken
-                  balance={statsAccStakeUnstake.balanceStaked.near}
+                  balance={statsAccStakeUnstake.balanceStaked.totalNear}
                   symbol={SymbolChain.NEAR}
                   style={{
                     fontWeight: 400,
@@ -69,7 +71,7 @@ const Wallet: WalletComponent = (props) => {
         />
 
         <WalletDirection direction="column">
-          <span>APY</span>
+          <Text size="xs">APY</Text>
           <Text
             as="span"
             style={{ color: '#53BA95', fontWeight: 600 }}
@@ -80,7 +82,7 @@ const Wallet: WalletComponent = (props) => {
         </WalletDirection>
       </WalletCardRow>
 
-      {isInvestor && totalInvestment && (
+      {statsAccStakeUnstake.isInvestor && totalInvestment && (
         <>
           <Divider />
 
@@ -92,9 +94,9 @@ const Wallet: WalletComponent = (props) => {
                 <Accordion
                   summary={`Total investments: ${totalInvestment} ${SymbolChain.EX_NEAR}`}
                 >
-                  {isInvestmentsBalance.map((e) => (
-                    <AccordionItem key={e.account_id}>
-                      <span>{e.account_id}</span>
+                  {investmentValidators.map((e) => (
+                    <AccordionItem key={e.accountId}>
+                      <span>{e.accountId}</span>
                       <FormatToken
                         balance={e.balance}
                         symbol={SymbolChain.EX_NEAR}
@@ -108,39 +110,49 @@ const Wallet: WalletComponent = (props) => {
         </>
       )}
 
-      {props.switch === 'UNSTAKE' &&
-        isFinite(
-          statsAccStakeUnstake.epochQuantityToTakeDelayedWithdrawal as number,
-        ) && (
-          <>
-            {/*Add a check to see if the amount is available for withdrawal.*/}
-            <Divider />
+      {isFinite(
+        statsAccStakeUnstake.delayedWithdrawalDetails.epoch as number,
+      ) && (
+        <>
+          {/*Add a check to see if the amount is available for withdrawal.*/}
+          <Divider />
 
-            <WalletCardRow>
-              <WalletCardBalance
-                small
-                title="Available balance for withdrawal"
-                loading={loading}
-                value={
-                  <>
-                    <FormatToken balance={'1'} symbol={SymbolChain.NEAR} />
-                    {/*<TokenToWallet address={wstethAddress} />*/}
-                  </>
-                }
-              />
+          <WalletCardRow>
+            <WalletCardBalance
+              small
+              title={
+                !statsAccStakeUnstake.delayedWithdrawalDetails.epoch
+                  ? 'Ready to claim'
+                  : 'Awaiting Unbonding'
+              }
+              loading={loading}
+              value={
+                <>
+                  <FormatToken
+                    balance={
+                      statsAccStakeUnstake.delayedWithdrawalDetails.balance
+                    }
+                    symbol={SymbolChain.NEAR}
+                  />
 
-              <WalletDirection align="center">
-                <WalletBtn
-                  disabled={
-                    !!statsAccStakeUnstake.epochQuantityToTakeDelayedWithdrawal
-                  }
-                >
-                  Claim
-                </WalletBtn>
-              </WalletDirection>
-            </WalletCardRow>
-          </>
-        )}
+                  <Text size="xxs">{time}</Text>
+                </>
+              }
+            />
+
+            <WalletDirection align="center">
+              {!statsAccStakeUnstake.delayedWithdrawalDetails.epoch && (
+                <WalletBtn>Claim</WalletBtn>
+              )}
+            </WalletDirection>
+          </WalletCardRow>
+
+          {/*<InfoPanel>*/}
+          {/*  Your stake will take &#8776;4 days (8 epochs) to completely*/}
+          {/*  deactivate upon Unstaking.*/}
+          {/*</InfoPanel>*/}
+        </>
+      )}
     </WalletCard>
   );
 };

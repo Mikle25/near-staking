@@ -25,11 +25,18 @@ const FormInfo: FormInfoProps = (props) => {
   return (
     <DataTable>
       <DataTableRow title="You will receive">
-        &#8776; {exchange || '0.0'} {symbol}
+        = {exchange || '0.0'} {symbol}
       </DataTableRow>
-      <DataTableRow title="Exchange rate">
-        1 {SymbolChain.EX_NEAR} &#8776; {isRate} {SymbolChain.NEAR}
-      </DataTableRow>
+      {typeForm === 'stake' ? (
+        <DataTableRow title="Exchange rate">
+          1 {SymbolChain.NEAR} = {isRate} {SymbolChain.EX_NEAR}
+        </DataTableRow>
+      ) : (
+        <DataTableRow title="Exchange rate">
+          1 {SymbolChain.EX_NEAR} = {isRate} {SymbolChain.NEAR}
+        </DataTableRow>
+      )}
+
       {/*<DataTableRow title="Transaction cost">*/}
       {/*  &#8776; 0.005 Near*/}
       {/*</DataTableRow>*/}

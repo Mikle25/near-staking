@@ -4,7 +4,7 @@ import { ToastContainer } from '@lidofinance/lido-ui';
 import Providers from 'providers';
 import getConfig from 'next/config';
 import { CustomAppProps } from 'types';
-import { withCsp } from 'utils/withCsp';
+// import { withCsp } from 'utils/withCsp';
 import { STORAGE_THEME_AUTO_KEY, STORAGE_THEME_MANUAL_KEY } from 'config';
 import cookie from 'cookie';
 
@@ -44,6 +44,7 @@ AppWrapper.getInitialProps = async (appContext: AppContext) => {
   return { ...appProps, config: publicRuntimeConfig };
 };
 
-export default process.env.NODE_ENV === 'development'
-  ? AppWrapper
-  : withCsp(AppWrapper);
+// export default process.env.NODE_ENV === 'development'
+//   ? AppWrapper
+//   : withCsp(AppWrapper);
+export default AppWrapper;

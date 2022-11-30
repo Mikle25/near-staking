@@ -1,6 +1,7 @@
 import useContract from './useContract';
 import { useEffect, useState } from 'react';
-// import { formatYoctoNEARtoNear } from '../utils/helpers';
+import { IFund } from '../types/methodsContract';
+import { handleError } from 'utils';
 
 const UseExchangeRate = (): { isRate: number } => {
   const { functionView } = useContract();
@@ -9,19 +10,16 @@ const UseExchangeRate = (): { isRate: number } => {
   useEffect(() => {
     (async () => {
       try {
-        const supply = await functionView('get_total_token_supply');
-        const respManagementFund: string[] = await functionView(
-          'get_management_fund',
-        );
+        const supply: string = await functionView('get_total_token_supply');
+        const respFund: IFund = await functionView('get_fund');
 
-        if (respManagementFund) {
-          const rate = Number(respManagementFund[2]) / Number(supply);
+        if (respFund) {
+          const rate = Number(respFund.common_balance) / Number(supply);
 
-          // setRate(Number(formatYoctoNEARtoNear(rate)));
           setRate(isFinite(rate) ? rate : 1);
         }
       } catch (e) {
-        console.error(e);
+        handleError(e);
       }
     })();
   }, [functionView]);

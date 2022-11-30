@@ -9,20 +9,15 @@ import {
 import { useAccount } from './account';
 import useContract from '../hooks/useContract';
 import { utils } from 'near-api-js';
+import { handleError } from '../utils';
+import { IInvestorInvestment, IValidators } from '../types/methodsContract';
 
-export type Validators = {
-  account_id: string;
-  classic_staked_balance?: string;
-  investment_staked_balance?: string;
-  last_stake_increasing_epoch_height?: null;
-  last_update_info_epoch_height?: number;
-};
+export type Validators = { accountId: string; balance: string };
 
 interface InitialState {
-  validators: Validators[];
-  // investmentBalance: string[];
+  allValidators: Validators[];
   totalInvestment: string;
-  isInvestmentsBalance: Array<{ account_id: string; balance: string }>;
+  investmentValidators: Validators[];
 }
 
 const InvestmentsContext = createContext({} as InitialState);
@@ -30,58 +25,65 @@ const InvestmentsContext = createContext({} as InitialState);
 const InvestmentsProvider: FC = ({ children }) => {
   const { accountId } = useAccount();
   const { functionView } = useContract();
-  const [validators, setValidators] = useState<Validators[]>([]);
+  const [validators, setValidators] = useState<IValidators[]>([]);
   const [investmentBalance, setInvestmentBalance] = useState<string[]>([]);
   const [totalInvestment, setTotalInvestment] = useState('0');
 
   useEffect(() => {
     (async () => {
       if (accountId) {
-        const respValidators: Array<{
-          account_id: string;
-          classic_staked_balance: string;
-          investment_staked_balance: string;
-          last_stake_increasing_epoch_height: null;
-          last_update_info_epoch_height: number;
-        }> = await functionView('get_validator_info_registry');
+        try {
+          const respValidators: IValidators[] = await functionView(
+            'get_validator_registry',
+          );
 
-        const respInvestment: {
-          distribution_registry: string[];
-          staked_balance: string;
-        } = await functionView('get_investor_investment_info', accountId);
+          const respInvestment: IInvestorInvestment = await functionView(
+            'get_investor_investment',
+            accountId,
+          );
 
-        setInvestmentBalance(respInvestment?.distribution_registry ?? []);
+          setInvestmentBalance(respInvestment?.distribution_registry ?? []);
 
-        setTotalInvestment(
-          utils.format.formatNearAmount(respInvestment?.staked_balance ?? '0'),
-        );
+          setTotalInvestment(
+            utils.format.formatNearAmount(
+              respInvestment?.staked_balance ?? '0',
+            ),
+          );
 
-        setValidators(respValidators ?? []);
+          setValidators(respValidators ?? []);
+        } catch (e) {
+          handleError(e);
+        }
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountId]);
 
-  const isInvestmentsBalance = useMemo(() => {
+  const allValidators = useMemo(() => {
+    if (!validators.length) return [];
+    return validators.map((e) => {
+      return {
+        accountId: e.account_id,
+        balance: e.investment_staked_balance,
+      };
+    });
+  }, [validators]);
+
+  const investmentValidators = useMemo(() => {
+    if (!investmentBalance.length) return [];
     return investmentBalance.map((e) => ({
-      account_id: e[0],
+      accountId: e[0],
       balance: utils.format.formatNearAmount(e[1]),
     }));
   }, [investmentBalance]);
 
   const state = useMemo(() => {
     return {
-      validators,
-      // investmentBalance,
+      allValidators,
       totalInvestment,
-      isInvestmentsBalance,
+      investmentValidators,
     };
-  }, [
-    validators,
-    // investmentBalance,
-    totalInvestment,
-    isInvestmentsBalance,
-  ]);
+  }, [allValidators, totalInvestment, investmentValidators]);
 
   return (
     <InvestmentsContext.Provider value={state}>

@@ -18,21 +18,28 @@ import useSelector from '../../hooks/useSelector';
 import { useInvestments } from '../../providers/investments';
 import InstantUnstakeModal from './instantUnstakeModal';
 
+const TYPE_UNSTAKE = {
+  instant: 'INSTANT',
+  delayed: 'DELAYED',
+};
+
 export const FormUnstake: FormProps = () => {
   const { functionCall } = useContract();
-  const [typeUnstake, setTypeUnstake] = useState('INSTANT');
-  const { connected, statsAccStakeUnstake, isInvestor } = useAccount();
+  const [typeUnstake, setTypeUnstake] = useState(TYPE_UNSTAKE.instant);
+  const { connected, statsAccStakeUnstake } = useAccount();
   const { validator, setValidator, isCheckedInvestor, setCheckedInvestor } =
     useSelector();
-  const { isInvestmentsBalance } = useInvestments();
+  const { investmentValidators } = useInvestments();
 
   const submit = useCallback(
     async ({ amount }: FormikValues) => {
-      typeUnstake === 'DELAY' && !isCheckedInvestor
+      if (typeUnstake === TYPE_UNSTAKE.instant) return;
+
+      typeUnstake === TYPE_UNSTAKE.delayed && isCheckedInvestor
         ? await functionCall({
             methodName: 'delayed_withdraw_from_validator',
             value: amount,
-            validatorId: validator,
+            validatorId: validator.accountId,
           })
         : await functionCall({
             methodName: 'delayed_withdraw',
@@ -45,6 +52,23 @@ export const FormUnstake: FormProps = () => {
     [functionCall, typeUnstake, validator],
   );
 
+  const balance = () => {
+    if (typeUnstake === TYPE_UNSTAKE.delayed) {
+      return isCheckedInvestor
+        ? validator.balance
+        : statsAccStakeUnstake.balanceStaked.staked;
+    }
+
+    return statsAccStakeUnstake.balanceStaked.staked;
+  };
+
+  const generalFund = () => {
+    if (typeUnstake === TYPE_UNSTAKE.delayed) {
+      return statsAccStakeUnstake.managementFund.stakedBalance;
+    }
+    return statsAccStakeUnstake.managementFund.unstakedBalance;
+  };
+
   const {
     values,
     errors,
@@ -54,9 +78,10 @@ export const FormUnstake: FormProps = () => {
     handleReset,
     isValid,
   } = useInput({
-    balance: statsAccStakeUnstake.balanceStaked.token,
-    checked: isCheckedInvestor,
-    validator,
+    balance: balance(),
+    fund: generalFund(),
+    checked: !isCheckedInvestor,
+    validator: validator.accountId,
     walletConnected: connected,
     onSubmit: submit,
     initialValues: {
@@ -66,7 +91,7 @@ export const FormUnstake: FormProps = () => {
 
   const onMax = () => {
     setValues({
-      amount: statsAccStakeUnstake.balanceStaked.token,
+      amount: balance(),
     });
   };
 
@@ -75,23 +100,23 @@ export const FormUnstake: FormProps = () => {
       <Switch
         checked={typeUnstake}
         onChecked={setTypeUnstake}
-        options={['INSTANT', 'DELAY']}
+        options={[TYPE_UNSTAKE.instant, TYPE_UNSTAKE.delayed]}
         style={{ marginTop: 0 }}
       />
 
-      {typeUnstake === 'INSTANT' ? (
+      {typeUnstake === TYPE_UNSTAKE.instant ? (
         <Header>Instant Unstake</Header>
       ) : (
-        <Header>Delay Unstake</Header>
+        <Header>Delayed Unstake</Header>
       )}
 
       <FormWrapper>
         <form onSubmit={handleSubmit}>
-          {isInvestor &&
-            typeUnstake === 'DELAY' &&
-            !!isInvestmentsBalance.length && (
+          {statsAccStakeUnstake?.isInvestor &&
+            typeUnstake === TYPE_UNSTAKE.delayed &&
+            !!investmentValidators.length && (
               <SelectCustom
-                validators={isInvestmentsBalance}
+                validators={investmentValidators}
                 setValidator={setValidator}
                 isChecked={isCheckedInvestor}
                 setChecked={setCheckedInvestor}
@@ -114,7 +139,9 @@ export const FormUnstake: FormProps = () => {
           </InputWrapper>
 
           {connected ? (
-            typeUnstake === 'INSTANT' && isValid && !!values.amount ? (
+            typeUnstake === TYPE_UNSTAKE.instant &&
+            isValid &&
+            !!values.amount ? (
               <InstantUnstakeModal
                 amount={values.amount}
                 handleReset={handleReset}
@@ -138,12 +165,12 @@ export const FormUnstake: FormProps = () => {
         {statsAccStakeUnstake.isAccRegistered && (
           <InfoPanel>
             If you withdraw the entire amount, you will be refunded the amount
-            for account storage {statsAccStakeUnstake.storageStakingPrice}{' '}
+            for account storage {statsAccStakeUnstake.storageStakingPrice}
             {SymbolChain.NEAR}
           </InfoPanel>
         )}
 
-        {typeUnstake === 'DELAY' && (
+        {typeUnstake === TYPE_UNSTAKE.delayed && (
           <InfoPanel>
             Your stake will take &#8776;4 days (8 epochs) to completely
             deactivate upon Unstaking.

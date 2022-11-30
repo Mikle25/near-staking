@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import { Validators } from '../providers/investments';
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 const UseSelector = () => {
-  const [validator, setValidator] = useState<string>('');
-  const [isCheckedInvestor, setCheckedInvestor] = useState<boolean>(true);
-  // const [validatorWithBalance, setValidatorWithBalance] = useState();
+  const [isCheckedInvestor, setCheckedInvestor] = useState<boolean>(false);
+  const [validator, setValidator] = useState<Validators>({
+    accountId: '',
+    balance: '',
+  });
 
   return {
     validator,

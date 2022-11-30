@@ -14,10 +14,10 @@ const getConfig = (network: string): INearConfig => {
         walletUrl: 'https://wallet.near.org',
         helperUrl: 'https://helper.mainnet.near.org',
         explorerUrl: 'https://explorer.near.org',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        // headers: {
+        //   'Content-Type': 'application/json',
+        //   Accept: 'application/json',
+        // },
       };
     case 'development':
     case 'testnet':
@@ -27,10 +27,10 @@ const getConfig = (network: string): INearConfig => {
         walletUrl: 'https://wallet.testnet.near.org',
         helperUrl: 'https://helper.testnet.near.org',
         explorerUrl: 'https://explorer.testnet.near.org',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        // headers: {
+        //   'Content-Type': 'application/json',
+        //   Accept: 'application/json',
+        // },
       };
     default:
       return {
@@ -39,10 +39,10 @@ const getConfig = (network: string): INearConfig => {
         walletUrl: 'https://wallet.testnet.near.org',
         helperUrl: 'https://helper.testnet.near.org',
         explorerUrl: 'https://explorer.testnet.near.org',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        // headers: {
+        //   'Content-Type': 'application/json',
+        //   Accept: 'application/json',
+        // },
       };
   }
 };
