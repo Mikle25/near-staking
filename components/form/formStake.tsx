@@ -15,16 +15,26 @@ import { FormikValues } from 'formik';
 import SelectCustom from './SelectCustom';
 import useSelector from '../../hooks/useSelector';
 import { useInvestments } from '../../providers/investments';
+import { errorsAll } from '../../utils';
 
 export const FormStake: FormProps = () => {
   const { functionCall } = useContract();
-  const { balanceNear, connected, statsAccStakeUnstake } = useAccount();
+  const {
+    balanceNear,
+    connected,
+    statsAccStakeUnstake,
+    checkEpochSynchronized,
+  } = useAccount();
   const { allValidators } = useInvestments();
   const { isCheckedInvestor, validator, setValidator, setCheckedInvestor } =
     useSelector();
 
   const onSubmit = useCallback(
     async ({ amount }: FormikValues) => {
+      const epoch = await checkEpochSynchronized(errorsAll.epoch);
+
+      if (!epoch) return;
+
       isCheckedInvestor
         ? await functionCall({
             methodName: 'deposit_on_validator',
@@ -33,7 +43,12 @@ export const FormStake: FormProps = () => {
           })
         : await functionCall({ methodName: 'deposit', value: amount });
     },
-    [isCheckedInvestor, functionCall, validator],
+    [
+      checkEpochSynchronized,
+      isCheckedInvestor,
+      functionCall,
+      validator.accountId,
+    ],
   );
 
   const { values, errors, handleChange, handleSubmit, setValues } = useInput({
@@ -58,7 +73,13 @@ export const FormStake: FormProps = () => {
       <Header>Stake</Header>
 
       <FormWrapper>
-        <form onSubmit={handleSubmit}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+
+            handleSubmit();
+          }}
+        >
           {statsAccStakeUnstake?.isInvestor && (
             <SelectCustom
               validators={allValidators}

@@ -17,6 +17,7 @@ import SelectCustom from './SelectCustom';
 import useSelector from '../../hooks/useSelector';
 import { useInvestments } from '../../providers/investments';
 import InstantUnstakeModal from './instantUnstakeModal';
+import { errorsAll } from '../../utils';
 
 const TYPE_UNSTAKE = {
   instant: 'INSTANT',
@@ -26,14 +27,16 @@ const TYPE_UNSTAKE = {
 export const FormUnstake: FormProps = () => {
   const { functionCall } = useContract();
   const [typeUnstake, setTypeUnstake] = useState(TYPE_UNSTAKE.instant);
-  const { connected, statsAccStakeUnstake } = useAccount();
+  const { connected, statsAccStakeUnstake, checkEpochSynchronized } =
+    useAccount();
   const { validator, setValidator, isCheckedInvestor, setCheckedInvestor } =
     useSelector();
   const { investmentValidators } = useInvestments();
 
   const submit = useCallback(
     async ({ amount }: FormikValues) => {
-      if (typeUnstake === TYPE_UNSTAKE.instant) return;
+      const checkEpoch = await checkEpochSynchronized(errorsAll.epoch);
+      if (typeUnstake === TYPE_UNSTAKE.instant || !checkEpoch) return;
 
       typeUnstake === TYPE_UNSTAKE.delayed && isCheckedInvestor
         ? await functionCall({

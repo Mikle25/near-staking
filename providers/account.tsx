@@ -54,6 +54,7 @@ interface InitialState {
     };
     isInvestor: boolean;
   };
+  checkEpochSynchronized: (msg: string) => Promise<boolean>;
 }
 
 const initialState = {
@@ -145,31 +146,30 @@ const AccountProvider: FC = ({ children }) => {
     });
   }, [initialNear]);
 
+  const checkEpochSynchronized = useCallback(
+    async (msg: string) => {
+      const respEpoch: IEpoch = await functionView('get_current_epoch_height');
+
+      if (respEpoch.network_epoch_height !== respEpoch.pool_epoch_height) {
+        ToastError(msg);
+        return false;
+      }
+
+      return true;
+    },
+    [functionView],
+  );
+
   const accStats = useCallback(async () => {
     const { walletConnection } = await initialNear();
 
-    const respEpoch: IEpoch = await functionView('get_current_epoch_height');
-
-    if (!(respEpoch.network_epoch_height === respEpoch.pool_epoch_height)) {
-      return ToastError('Epoch should be in synchronized state.');
-    }
+    checkEpochSynchronized('Epoch should be in synchronized state.');
 
     try {
       setLoading(true);
 
       const acc = walletConnection.account();
       const respBalance = await acc.getAccountBalance();
-      // const respBalanceStaked: IBalanceStaked = await functionView(
-      //   'get_account_balance',
-      //   acc.accountId,
-      // );
-      //
-      // const respStorageStakingPrice: IStorageStakingPrice = await functionView(
-      //   'get_storage_staking_price',
-      // );
-      // const respManagementFund: IFund = await functionView('get_fund');
-      // const respDelayedWithdrawalDetails: IDelayWithdrawalDetails =
-      //   await functionView('get_delayed_withdrawal_details', acc.accountId);
       const fullStats: IFullStats = await functionView(
         'get_full',
         acc.accountId,
@@ -183,54 +183,6 @@ const AccountProvider: FC = ({ children }) => {
       );
 
       setBalanceNear(availableNearBalance);
-
-      // setStatsAccStakeUnstake({
-      //   balanceStaked: {
-      //     totalToken: utils.format.formatNearAmount(
-      //       respBalanceStaked.base_account_balance !== null
-      //         ? respBalanceStaked.base_account_balance.token_balance
-      //         : '0',
-      //     ),
-      //     totalNear: utils.format.formatNearAmount(
-      //       respBalanceStaked.base_account_balance !== null
-      //         ? respBalanceStaked.base_account_balance.common_near_balance
-      //         : '0',
-      //     ),
-      //     staked: utils.format.formatNearAmount(
-      //       respBalanceStaked.base_account_balance !== null
-      //         ? respBalanceStaked.base_account_balance.classic_near_balance
-      //         : '0',
-      //     ),
-      //     investments: utils.format.formatNearAmount(
-      //       respBalanceStaked?.investment_account_balance ?? '0',
-      //     ),
-      //   },
-      //   managementFund: {
-      //     unstakedBalance: utils.format.formatNearAmount(
-      //       respManagementFund?.unstaked_balance ?? '0',
-      //     ),
-      //     stakedBalance: utils.format.formatNearAmount(
-      //       respManagementFund?.staked_balance ?? '0',
-      //     ),
-      //     total: utils.format.formatNearAmount(
-      //       respManagementFund?.common_balance ?? '0',
-      //     ),
-      //   },
-      //   isAccRegistered:
-      //     respBalanceStaked.base_account_balance !== null ?? false,
-      //   storageStakingPrice: utils.format.formatNearAmount(
-      //     respStorageStakingPrice?.per_fungible_token_account ?? '0',
-      //   ),
-      //   delayedWithdrawalDetails: {
-      //     epoch:
-      //       respDelayedWithdrawalDetails?.epoch_quantity_to_take_delayed_withdrawal,
-      //     balance: utils.format.formatNearAmount(
-      //       respDelayedWithdrawalDetails?.near_amount ?? '0',
-      //     ),
-      //   },
-      //   isInvestor:
-      //     respBalanceStaked.investment_account_balance !== null ?? false,
-      // });
 
       setStatsAccStakeUnstake({
         balanceStaked: {
@@ -288,7 +240,7 @@ const AccountProvider: FC = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  }, [functionView, initialNear]);
+  }, [checkEpochSynchronized, functionView, initialNear]);
 
   const getInvestment = useCallback(
     async (amount: string) => {
@@ -340,6 +292,7 @@ const AccountProvider: FC = ({ children }) => {
       connectWallet,
       getInvestment,
       statsAccStakeUnstake,
+      checkEpochSynchronized,
     };
   }, [
     connected,
@@ -350,6 +303,7 @@ const AccountProvider: FC = ({ children }) => {
     connectWallet,
     getInvestment,
     statsAccStakeUnstake,
+    checkEpochSynchronized,
   ]);
 
   return (

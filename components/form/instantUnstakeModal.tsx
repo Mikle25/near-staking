@@ -19,6 +19,7 @@ import useExplorerNear from '../../hooks/useExplorerNear';
 import TokenIcon from '../tokenIcon';
 import iconNear from '../../assets/icons/near.svg';
 import { SymbolChain } from 'config/symbolChain';
+import { errorsAll } from '../../utils';
 
 type InstantUnstakeProps = {
   amount: string;
@@ -32,7 +33,7 @@ const InstantUnstakeModal: FC<InstantUnstakeProps> = ({
   const [isOpen, setOpen] = useState(false);
   const [requestStatus, setRequestStatus] = useState<ReactNode>(null);
   const [isLoading, setLoading] = useState(false);
-  const { getInvestment } = useAccount();
+  const { getInvestment, checkEpochSynchronized } = useAccount();
   const { generateLink } = useExplorerNear();
 
   const handleClose = () => {
@@ -43,6 +44,9 @@ const InstantUnstakeModal: FC<InstantUnstakeProps> = ({
   };
 
   const sendInstantUnstake = async () => {
+    const checkEpoch = await checkEpochSynchronized(errorsAll.epoch);
+    if (!checkEpoch) return;
+
     try {
       setLoading(true);
       setRequestStatus(
