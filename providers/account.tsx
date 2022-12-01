@@ -21,7 +21,7 @@ import {
   // IFund,
   // IStorageStakingPrice,
 } from 'types/methodsContract';
-import { ToastError } from '@lidofinance/toast';
+import { toast } from 'react-toastify';
 
 // trx fees NEAR in yoctoⓃ
 const RESERVED_FOR_TRX_FEES = 50000000000000000000000;
@@ -151,7 +151,7 @@ const AccountProvider: FC = ({ children }) => {
       const respEpoch: IEpoch = await functionView('get_current_epoch_height');
 
       if (respEpoch.network_epoch_height !== respEpoch.pool_epoch_height) {
-        ToastError(msg);
+        toast.error(msg);
         return false;
       }
 

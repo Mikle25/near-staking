@@ -2,7 +2,7 @@
 
 export const errorsAll = {
   epoch:
-    'Transaction cannot be performed right now due to epoch changing process. Please try in few mins',
+    'The transaction cannot be performed right now due to the epoch changing process. Please try again in a few minutes.',
 };
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types

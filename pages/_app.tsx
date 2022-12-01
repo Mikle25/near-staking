@@ -1,12 +1,12 @@
 import { memo } from 'react';
 import NextApp, { AppProps, AppContext } from 'next/app';
-import { ToastContainer } from '@lidofinance/lido-ui';
 import Providers from 'providers';
 import getConfig from 'next/config';
 import { CustomAppProps } from 'types';
 // import { withCsp } from 'utils/withCsp';
 import { STORAGE_THEME_AUTO_KEY, STORAGE_THEME_MANUAL_KEY } from 'config';
 import cookie from 'cookie';
+import { Toastr } from 'components/toasts/toastContainer';
 
 const App = (props: AppProps): JSX.Element => {
   const { Component, pageProps } = props;
@@ -25,7 +25,13 @@ const AppWrapper = (props: CustomAppProps): JSX.Element => {
       cookiesAutoThemeScheme={rest.pageProps.cookiesAutoThemeScheme}
       cookiesManualThemeScheme={rest.pageProps.cookiesManualThemeScheme}
     >
-      <ToastContainer />
+      <Toastr
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        closeOnClick
+        draggable={false}
+      />
       <MemoApp {...rest} />
     </Providers>
   );
