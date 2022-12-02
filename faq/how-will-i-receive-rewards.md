@@ -2,4 +2,4 @@
 title: 'How will I receive rewards?'
 ---
 
-TBD
+You receive rewards through the appreciation of stNEAR that you hold.

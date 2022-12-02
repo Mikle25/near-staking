@@ -2,5 +2,12 @@
 title: What is Lido for NEAR?
 ---
 
-Lido is a liquid staking solution for NEAR, backed by industry-leading staking providers. Lido lets users stake their Luna without locking assets or maintaining infrastructure whilst participating in on-chain activities, e.g. lending.
-Our goal is to solve the problems associated with NEAR staking - illiquidity, immovability, and accessibility - making staked NEAR liquid and allowing it to improve the security of the NEAR Protocol.
+Lido lets users stake their NEAR without maintaining infrastructure while participating in on-chain decentralized
+finance with their staked assets.
+
+Lido on NEAR gives you:
+
+- **Liquidity through tokenization** — No activation delays and the ability to sell your staked tokens or use them as
+  collateral in decentralized finance
+- **One-click staking** — No complicated steps
+- **Decentralized security** — Assets spread across the industry’s leading validators chosen by the Lido DAO
