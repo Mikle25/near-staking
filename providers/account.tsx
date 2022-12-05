@@ -92,7 +92,7 @@ const initialState = {
 const AccountContext = createContext({} as InitialState);
 
 const AccountProvider: FC = ({ children }) => {
-  const { initialNear } = useConnection();
+  const { initialNear, contractId } = useConnection();
   const [accountId, setAccountId] = useState(initialState.accountId);
   const [connected, setConnected] = useState(initialState.connected);
   const [loading, setLoading] = useState(initialState.connected);
@@ -105,14 +105,14 @@ const AccountProvider: FC = ({ children }) => {
 
   // Connect wallet
   const connectWallet = useCallback(async () => {
-    const { walletConnection, contract_id } = await initialNear();
+    const { walletConnection } = await initialNear();
 
     try {
-      await walletConnection.requestSignIn({ contractId: contract_id });
+      await walletConnection.requestSignIn({ contractId: contractId });
     } catch (e) {
       handleError(e);
     }
-  }, [initialNear]);
+  }, [contractId, initialNear]);
 
   // Disconnect wallet
   const disconnect = useCallback(async () => {

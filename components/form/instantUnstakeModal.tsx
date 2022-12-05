@@ -94,7 +94,7 @@ const InstantUnstakeModal: FC<InstantUnstakeProps> = ({
         Submit
       </Button>
       <Modal
-        title="Liquid Unstake"
+        title="Instant Unstake"
         open={isOpen}
         onClose={() => (isLoading ? null : handleClose())}
       >

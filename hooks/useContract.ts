@@ -32,7 +32,7 @@ type ViewMethods =
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 const useContract = () => {
-  const { initialNear } = useConnection();
+  const { initialNear, contractId } = useConnection();
 
   const functionCall = useCallback(
     async (props: {
@@ -40,7 +40,7 @@ const useContract = () => {
       value: string;
       validatorId?: string;
     }) => {
-      const { walletConnection, contract_id } = await initialNear();
+      const { walletConnection } = await initialNear();
 
       const value = utils.format.parseNearAmount(props.value);
       const attachedDeposit = utils.format.parseNearAmount(
@@ -48,7 +48,7 @@ const useContract = () => {
       );
 
       const options: ChangeFunctionCallOptions = {
-        contractId: contract_id,
+        contractId: contractId,
         methodName: props.methodName,
         gas: DEF_GAS,
         args: {},
@@ -103,15 +103,15 @@ const useContract = () => {
         // ToastError(error?.[1]);
       }
     },
-    [initialNear],
+    [contractId, initialNear],
   );
 
   const functionView = useCallback(
     async (methodName: ViewMethods, elem?: string) => {
-      const { walletConnection, contract_id } = await initialNear();
+      const { walletConnection } = await initialNear();
 
       const options: ViewFunctionCallOptions = {
-        contractId: contract_id,
+        contractId: contractId,
         methodName: methodName,
         args: {},
       };
@@ -147,7 +147,7 @@ const useContract = () => {
 
       return await walletConnection.account().viewFunctionV2(options);
     },
-    [initialNear],
+    [contractId, initialNear],
   );
 
   // TODO change methods

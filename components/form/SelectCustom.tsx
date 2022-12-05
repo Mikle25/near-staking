@@ -19,11 +19,7 @@ const SelectCustom: CustomSelectProps = ({
         balance: '0',
       });
     }
-
-    // setValidator(String(value));
   };
-  // const [choosedElem, setChoosedElem] = useState('');
-  // const [openMenu, setOpenMenu] = useState(false);
 
   return (
     <SelectWrapper>

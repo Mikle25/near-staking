@@ -1,17 +1,27 @@
 import { Block, DataTable, DataTableRow, Link } from '@lidofinance/lido-ui';
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import { formatWithCommas, toPercentage } from '../../utils/helpers';
 import { useStats } from '../../providers/stats';
 import { SymbolChain } from '../../config/symbolChain';
 import Section from 'components/section/section';
+import useExplorerNear from '../../hooks/useExplorerNear';
+import { useConnection } from '../../providers';
 
 const StatsInfo: FC = () => {
+  const { contractId } = useConnection();
   const { stats, loading } = useStats();
+  const { generateLink } = useExplorerNear();
+
+  const explorerContractInfo = useMemo(() => {
+    return generateLink(`/accounts/${contractId}`);
+  }, [contractId, generateLink]);
 
   return (
     <Section
-      title="Lido statistic"
-      headerDecorator={<Link href="#">Link</Link>}
+      title="Lido Statistics"
+      headerDecorator={
+        <Link href={explorerContractInfo}>View on Block Explorer</Link>
+      }
     >
       <Block>
         <DataTable>

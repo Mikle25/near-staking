@@ -6,26 +6,17 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import {
-  connect,
-  // Contract,
-  keyStores,
-  Near,
-  WalletConnection,
-} from 'near-api-js';
+import { connect, keyStores, Near, WalletConnection } from 'near-api-js';
 import nearConfig, { INearConfig } from '../utils/config';
 import { EnvConfig } from '../types';
-// import { ContractNear } from '../contract';
 
 interface IInitialState {
   networkId: string;
   configNear: INearConfig;
+  contractId: string;
   initialNear: () => Promise<{
     near: Near;
-    // contract: Partial<ContractNear>;
     walletConnection: WalletConnection;
-    contract_id: string;
-    // configNear: INearConfig;
   }>;
 }
 
@@ -42,7 +33,6 @@ export const WalletConnectProvider: FC<WalletProviderProps> = ({
 
   // TODO Initialise near
   const initialNear = useCallback(async () => {
-    // const configNear = nearConfig(config.networkChain);
     const keyStore = new keyStores.BrowserLocalStorageKeyStore();
 
     const near = await connect({ ...configNear, keyStore });
@@ -50,42 +40,10 @@ export const WalletConnectProvider: FC<WalletProviderProps> = ({
     setNetworkId(near.connection.networkId);
 
     const walletConnection = new WalletConnection(near, 'lido-with-Near-app');
-    const { accountId } = walletConnection.account();
-
-    // const contract = new Contract(
-    //   walletConnection.account(),
-    //   config.contractId,
-    //   {
-    //     viewMethods: [
-    //       'get_total_token_supply',
-    //       'is_account_registered',
-    //       'get_storage_staking_price',
-    //       'get_available_for_staking_balance',
-    //       'is_investor',
-    //       'can_take_delayed_withdrawal',
-    //       'get_investor_investment_info',
-    //       'get_validator_info_registry',
-    //       'get_account_balance',
-    //       'get_management_fund',
-    //     ],
-    //     changeMethods: [
-    //       'deposit',
-    //       'deposit_on_validator',
-    //       'instant_withdraw',
-    //       'delayed_withdraw',
-    //       'delayed_withdraw_from_validator',
-    //       'take_delayed_withdrawal',
-    //     ],
-    //   },
-    // );
 
     return {
       near,
-      // contract,
       walletConnection,
-      contract_id: config.contractId,
-      // configNear: conf,
-      accountId,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -95,6 +53,7 @@ export const WalletConnectProvider: FC<WalletProviderProps> = ({
       initialNear,
       networkId,
       configNear,
+      contractId: config.contractId,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [networkId]);

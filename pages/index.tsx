@@ -1,14 +1,9 @@
 import { FC } from 'react';
 import { GetServerSideProps } from 'next';
-// import { Block } from '@lidofinance/lido-ui';
 import Head from 'next/head';
 import Layout from 'components/layout';
 import Faq from 'components/faq';
 import { FAQItem, getFaqList } from 'lib/faqList';
-// import Wallet from '../components/wallet';
-// import Switch from '../components/switch';
-// import { FormStake, FormUnstake } from '../components/form';
-// import { useAccount } from '../providers/account';
 import StatsInfo from '../components/statsInfo';
 import WrapperForm from '../components/wrapperFormAndWalletCard';
 
@@ -23,30 +18,6 @@ const Home: FC<HomeProps> = ({ faqList }) => (
     </Head>
 
     <WrapperForm />
-
-    {/*<Switch*/}
-    {/*  checked={isChecked}*/}
-    {/*  onChecked={handleChange}*/}
-    {/*  options={['STAKE', 'UNSTAKE']}*/}
-    {/*/>*/}
-
-    {/*<Wallet />*/}
-
-    {/*<Block>*/}
-    {/*  {isChecked === 'STAKE' ? (*/}
-    {/*    <FormStake*/}
-    {/*      connected={connected}*/}
-    {/*      // connect={connectWallet}*/}
-    {/*      balance={balanceNear}*/}
-    {/*    />*/}
-    {/*  ) : (*/}
-    {/*    <FormUnstake*/}
-    {/*      connected={connected}*/}
-    {/*      // connect={connectWallet}*/}
-    {/*      balance={balanceStNear}*/}
-    {/*    />*/}
-    {/*  )}*/}
-    {/*</Block>*/}
 
     <StatsInfo />
 

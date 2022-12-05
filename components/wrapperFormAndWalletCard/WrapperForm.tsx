@@ -5,9 +5,14 @@ import { Block } from '@lidofinance/lido-ui';
 import { FormStake, FormUnstake } from '../form';
 import { useAccount } from '../../providers/account';
 
+const SWITCH = {
+  stake: 'Stake',
+  unstake: 'Unstake',
+};
+
 const WrapperForm: FC = () => {
   const { connected } = useAccount();
-  const [isChecked, setChecked] = useState('STAKE');
+  const [isChecked, setChecked] = useState(SWITCH.stake);
 
   const handleChange = useCallback((item: string) => {
     setChecked(item);
@@ -18,13 +23,13 @@ const WrapperForm: FC = () => {
       <Switch
         checked={isChecked}
         onChecked={handleChange}
-        options={['STAKE', 'UNSTAKE']}
+        options={[SWITCH.stake, SWITCH.unstake]}
       />
 
       <Wallet switch={isChecked} />
 
       <Block>
-        {isChecked === 'STAKE' ? (
+        {isChecked === SWITCH.stake ? (
           <FormStake
             connected={connected}
             // connect={connectWallet}

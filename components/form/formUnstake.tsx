@@ -20,8 +20,8 @@ import InstantUnstakeModal from './instantUnstakeModal';
 import { errorsAll } from '../../utils';
 
 const TYPE_UNSTAKE = {
-  instant: 'INSTANT',
-  delayed: 'DELAYED',
+  instant: 'Instant',
+  delayed: 'Delayed',
 };
 
 export const FormUnstake: FormProps = () => {
@@ -164,14 +164,6 @@ export const FormUnstake: FormProps = () => {
           amount={values.amount}
           typeForm="unstake"
         />
-
-        {statsAccStakeUnstake.isAccRegistered && (
-          <InfoPanel>
-            If you withdraw the entire amount, you will be refunded the amount
-            for account storage {statsAccStakeUnstake.storageStakingPrice}
-            {SymbolChain.NEAR}
-          </InfoPanel>
-        )}
 
         {typeUnstake === TYPE_UNSTAKE.delayed && (
           <InfoPanel>

@@ -121,12 +121,11 @@ export const FormStake: FormProps = () => {
           typeForm="stake"
         />
 
-        {!statsAccStakeUnstake?.isAccRegistered && connected && (
-          <InfoPanel>
-            Storage account price {statsAccStakeUnstake.storageStakingPrice}
-            {SymbolChain.NEAR}
-          </InfoPanel>
-        )}
+        <InfoPanel>
+          Please note that up to 0.1 {SymbolChain.NEAR} will be charged on top
+          of your delegation for account creation. This amount will be returned
+          once you unstake your funds.
+        </InfoPanel>
       </FormWrapper>
     </>
   );
