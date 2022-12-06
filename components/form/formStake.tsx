@@ -5,7 +5,7 @@ import MaxButton from '../maxButton';
 import type { FormProps } from './types';
 import { useInput } from '../../hooks';
 import { SymbolChain } from '../../config/symbolChain';
-import useContract from '../../hooks/useContract';
+import useContractMethods from '../../hooks/useContractMethods';
 import TokenIcon from '../tokenIcon';
 import Near from '../../assets/icons/near.svg';
 import WalletConnect from '../walletConnect';
@@ -15,10 +15,10 @@ import { FormikValues } from 'formik';
 import SelectCustom from './SelectCustom';
 import useSelector from '../../hooks/useSelector';
 import { useInvestments } from '../../providers/investments';
-import { errorsAll } from '../../utils';
+import { ERRORS } from '../../utils';
 
 export const FormStake: FormProps = () => {
-  const { functionCall } = useContract();
+  const { functionCall } = useContractMethods();
   const {
     balanceNear,
     connected,
@@ -31,7 +31,7 @@ export const FormStake: FormProps = () => {
 
   const onSubmit = useCallback(
     async ({ amount }: FormikValues) => {
-      const epoch = await checkEpochSynchronized(errorsAll.epoch);
+      const epoch = await checkEpochSynchronized(ERRORS.epochSynchronizedTrx);
 
       if (!epoch) return;
 

@@ -1,8 +1,7 @@
-// import { ToastError } from '@lidofinance/lido-ui';
-
-export const errorsAll = {
-  epoch:
+export const ERRORS = {
+  epochSynchronizedTrx:
     'The transaction cannot be performed right now due to the epoch changing process. Please try again in a few minutes.',
+  epochSynchronized: 'Epoch should be in synchronized state.',
 };
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types

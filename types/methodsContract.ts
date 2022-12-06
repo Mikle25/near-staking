@@ -25,6 +25,10 @@ export interface IFund {
   staked_balance: string;
   unstaked_balance: string;
   common_balance: string;
+  classic_unstaked_balance: string;
+  classic_staked_balance: string;
+  investment_staked_balance: string;
+  common_staked_balance: string;
 }
 
 export interface IDelayWithdrawalDetails {

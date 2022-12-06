@@ -1,10 +1,10 @@
-import useContract from './useContract';
+import useContractMethods from './useContractMethods';
 import { useEffect, useState } from 'react';
 import { IFund } from '../types/methodsContract';
 import { handleError } from 'utils';
 
 const UseExchangeRate = (): { isRate: number } => {
-  const { functionView } = useContract();
+  const { functionView } = useContractMethods();
   const [isRate, setRate] = useState(1);
 
   useEffect(() => {

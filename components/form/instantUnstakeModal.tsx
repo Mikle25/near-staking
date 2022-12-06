@@ -19,7 +19,8 @@ import useExplorerNear from '../../hooks/useExplorerNear';
 import TokenIcon from '../tokenIcon';
 import iconNear from '../../assets/icons/near.svg';
 import { SymbolChain } from 'config/symbolChain';
-import { errorsAll } from '../../utils';
+import { ERRORS } from '../../utils';
+import useContractMethods from '../../hooks/useContractMethods';
 
 type InstantUnstakeProps = {
   amount: string;
@@ -33,8 +34,9 @@ const InstantUnstakeModal: FC<InstantUnstakeProps> = ({
   const [isOpen, setOpen] = useState(false);
   const [requestStatus, setRequestStatus] = useState<ReactNode>(null);
   const [isLoading, setLoading] = useState(false);
-  const { getInvestment, checkEpochSynchronized } = useAccount();
+  const { checkEpochSynchronized, accStats } = useAccount();
   const { generateLink } = useExplorerNear();
+  const { functionCall } = useContractMethods();
 
   const handleClose = () => {
     setOpen(false);
@@ -44,7 +46,9 @@ const InstantUnstakeModal: FC<InstantUnstakeProps> = ({
   };
 
   const sendInstantUnstake = async () => {
-    const checkEpoch = await checkEpochSynchronized(errorsAll.epoch);
+    const checkEpoch = await checkEpochSynchronized(
+      ERRORS.epochSynchronizedTrx,
+    );
     if (!checkEpoch) return;
 
     try {
@@ -61,10 +65,15 @@ const InstantUnstakeModal: FC<InstantUnstakeProps> = ({
         </ModalRespStatus>,
       );
 
-      const respTxHash = await getInvestment(amount);
+      const respTrx = await functionCall({
+        methodName: 'instant_withdraw',
+        value: amount,
+      });
 
-      if (respTxHash) {
-        const link = generateLink(`transactions/${respTxHash}`);
+      const hash = respTrx?.transaction.hash;
+
+      if (hash) {
+        const link = generateLink(`transactions/${hash}`);
 
         setRequestStatus(
           <ModalRespStatus>
@@ -85,6 +94,7 @@ const InstantUnstakeModal: FC<InstantUnstakeProps> = ({
       }
     } finally {
       setLoading(false);
+      accStats();
     }
   };
 

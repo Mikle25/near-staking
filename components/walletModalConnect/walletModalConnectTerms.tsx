@@ -2,12 +2,7 @@ import { FC } from 'react';
 import { Checkbox, CheckboxProps, Link } from '@lidofinance/lido-ui';
 import { TermsStyle, TermsTextStyle } from './walletModalConnectStyles';
 
-type WalletModalConnectTermsProps = Pick<
-  CheckboxProps,
-  'checked' | 'onChange' | 'children'
->;
-
-const WalletModalConnectTerms: FC<WalletModalConnectTermsProps> = (props) => (
+const WalletModalConnectTerms: FC<CheckboxProps> = (props) => (
   <TermsStyle>
     <Checkbox {...props} />
     <TermsTextStyle>

@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react';
 import { useAccount } from './account';
-import useContract from '../hooks/useContract';
+import useContractMethods from '../hooks/useContractMethods';
 import { utils } from 'near-api-js';
 import { handleError } from '../utils';
 import { IInvestorInvestment, IValidators } from '../types/methodsContract';
@@ -24,7 +24,7 @@ const InvestmentsContext = createContext({} as InitialState);
 
 const InvestmentsProvider: FC = ({ children }) => {
   const { accountId } = useAccount();
-  const { functionView } = useContract();
+  const { functionView } = useContractMethods();
   const [validators, setValidators] = useState<IValidators[]>([]);
   const [investmentBalance, setInvestmentBalance] = useState<string[]>([]);
   const [totalInvestment, setTotalInvestment] = useState('0');

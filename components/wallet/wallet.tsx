@@ -71,7 +71,9 @@ const Wallet: WalletComponent = (props) => {
         />
 
         <WalletDirection direction="column">
-          <Text size="xs">APY</Text>
+          <Text size="xs" style={{ color: '#fff' }}>
+            APY
+          </Text>
           <Text
             as="span"
             style={{ color: '#53BA95', fontWeight: 600 }}

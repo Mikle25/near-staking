@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@darkobits/mask-string": "^2.0.1",
-    "@lidofinance/lido-ui": "^2.0.3",
+    "@lidofinance/lido-ui": "^3.0.0-next.17",
     "@lidofinance/lido-ui-blocks": "^1.0.3",
     "cookie": "^0.4.2",
     "copy-to-clipboard": "^3.3.1",

@@ -8,19 +8,12 @@ import {
   useState,
 } from 'react';
 import { useConnection } from './connect';
-import useContract from '../hooks/useContract';
+import useContractMethods from '../hooks/useContractMethods';
 import { formatYoctoNEARtoNear } from '../utils/helpers';
 import InvestmentsProvider from './investments';
 import { utils } from 'near-api-js';
-import { handleError } from 'utils';
-import {
-  // IBalanceStaked,
-  // IDelayWithdrawalDetails,
-  IEpoch,
-  IFullStats,
-  // IFund,
-  // IStorageStakingPrice,
-} from 'types/methodsContract';
+import { ERRORS, handleError } from 'utils';
+import { IEpoch, IFullStats } from 'types/methodsContract';
 import { toast } from 'react-toastify';
 
 // trx fees NEAR in yoctoⓃ
@@ -33,7 +26,6 @@ interface InitialState {
   loading: boolean;
   balanceNear: string;
   connectWallet: () => Promise<void>;
-  getInvestment: (amount: string) => Promise<string>;
   statsAccStakeUnstake: {
     balanceStaked: {
       totalToken: string;
@@ -45,6 +37,7 @@ interface InitialState {
       unstakedBalance: string;
       stakedBalance: string;
       total: string;
+      investmentStakedBalance: string;
     };
     isAccRegistered: boolean;
     storageStakingPrice: string;
@@ -55,6 +48,7 @@ interface InitialState {
     isInvestor: boolean;
   };
   checkEpochSynchronized: (msg: string) => Promise<boolean>;
+  accStats: () => void;
 }
 
 const initialState = {
@@ -78,6 +72,7 @@ const initialState = {
       unstakedBalance: '0',
       stakedBalance: '0',
       total: '0',
+      investmentStakedBalance: '0',
     },
     isAccRegistered: false,
     storageStakingPrice: '0',
@@ -101,7 +96,7 @@ const AccountProvider: FC = ({ children }) => {
     InitialState['statsAccStakeUnstake']
   >(initialState.statsAccStakeUnstake);
 
-  const { functionCall, functionView } = useContract();
+  const { functionView } = useContractMethods();
 
   // Connect wallet
   const connectWallet = useCallback(async () => {
@@ -135,6 +130,7 @@ const AccountProvider: FC = ({ children }) => {
         unstakedBalance: '0',
         stakedBalance: '0',
         total: '0',
+        investmentStakedBalance: '0',
       },
       isAccRegistered: false,
       storageStakingPrice: '0',
@@ -163,7 +159,7 @@ const AccountProvider: FC = ({ children }) => {
   const accStats = useCallback(async () => {
     const { walletConnection } = await initialNear();
 
-    checkEpochSynchronized('Epoch should be in synchronized state.');
+    await checkEpochSynchronized(ERRORS.epochSynchronized);
 
     try {
       setLoading(true);
@@ -209,13 +205,16 @@ const AccountProvider: FC = ({ children }) => {
         },
         managementFund: {
           unstakedBalance: utils.format.formatNearAmount(
-            fullStats.fund?.unstaked_balance ?? '0',
+            fullStats.fund?.classic_unstaked_balance ?? '0',
           ),
           stakedBalance: utils.format.formatNearAmount(
-            fullStats.fund?.staked_balance ?? '0',
+            fullStats.fund?.classic_staked_balance ?? '0',
           ),
           total: utils.format.formatNearAmount(
             fullStats.fund?.common_balance ?? '0',
+          ),
+          investmentStakedBalance: utils.format.formatNearAmount(
+            fullStats.fund.investment_staked_balance ?? '0',
           ),
         },
         isAccRegistered:
@@ -241,24 +240,6 @@ const AccountProvider: FC = ({ children }) => {
       setLoading(false);
     }
   }, [checkEpochSynchronized, functionView, initialNear]);
-
-  const getInvestment = useCallback(
-    async (amount: string) => {
-      try {
-        const trx = await functionCall({
-          methodName: 'instant_withdraw',
-          value: amount,
-        });
-
-        return trx?.transaction.hash;
-      } catch (e) {
-        handleError(e);
-      } finally {
-        await accStats();
-      }
-    },
-    [accStats, functionCall],
-  );
 
   useEffect(() => {
     (async () => {
@@ -290,9 +271,9 @@ const AccountProvider: FC = ({ children }) => {
       loading,
       balanceNear,
       connectWallet,
-      getInvestment,
       statsAccStakeUnstake,
       checkEpochSynchronized,
+      accStats,
     };
   }, [
     connected,
@@ -301,9 +282,9 @@ const AccountProvider: FC = ({ children }) => {
     loading,
     balanceNear,
     connectWallet,
-    getInvestment,
     statsAccStakeUnstake,
     checkEpochSynchronized,
+    accStats,
   ]);
 
   return (

@@ -3,7 +3,7 @@ export * from './useModal';
 export * from './useThemeToggle';
 export * from './useInput';
 export * from './useExchangeRate';
-export * from './useContract';
+export * from './useContractMethods';
 export * from './useExplorerNear';
 export * from './useRequest';
 export * from './useSelector';

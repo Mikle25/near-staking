@@ -5,7 +5,7 @@ import type { FormProps } from './types';
 import MaxButton from '../maxButton';
 import TokenIcon from '../tokenIcon';
 import stNear from '../../assets/icons/stNear.svg';
-import useContract from '../../hooks/useContract';
+import useContractMethods from '../../hooks/useContractMethods';
 import { useInput } from '../../hooks';
 import WalletConnect from '../walletConnect';
 import { SymbolChain } from '../../config/symbolChain';
@@ -17,7 +17,7 @@ import SelectCustom from './SelectCustom';
 import useSelector from '../../hooks/useSelector';
 import { useInvestments } from '../../providers/investments';
 import InstantUnstakeModal from './instantUnstakeModal';
-import { errorsAll } from '../../utils';
+import { ERRORS } from '../../utils';
 
 const TYPE_UNSTAKE = {
   instant: 'Instant',
@@ -25,7 +25,7 @@ const TYPE_UNSTAKE = {
 };
 
 export const FormUnstake: FormProps = () => {
-  const { functionCall } = useContract();
+  const { functionCall } = useContractMethods();
   const [typeUnstake, setTypeUnstake] = useState(TYPE_UNSTAKE.instant);
   const { connected, statsAccStakeUnstake, checkEpochSynchronized } =
     useAccount();
@@ -35,7 +35,9 @@ export const FormUnstake: FormProps = () => {
 
   const submit = useCallback(
     async ({ amount }: FormikValues) => {
-      const checkEpoch = await checkEpochSynchronized(errorsAll.epoch);
+      const checkEpoch = await checkEpochSynchronized(
+        ERRORS.epochSynchronizedTrx,
+      );
       if (typeUnstake === TYPE_UNSTAKE.instant || !checkEpoch) return;
 
       typeUnstake === TYPE_UNSTAKE.delayed && isCheckedInvestor
@@ -67,7 +69,9 @@ export const FormUnstake: FormProps = () => {
 
   const generalFund = () => {
     if (typeUnstake === TYPE_UNSTAKE.delayed) {
-      return statsAccStakeUnstake.managementFund.stakedBalance;
+      return isCheckedInvestor
+        ? statsAccStakeUnstake.managementFund.investmentStakedBalance
+        : statsAccStakeUnstake.managementFund.stakedBalance;
     }
     return statsAccStakeUnstake.managementFund.unstakedBalance;
   };

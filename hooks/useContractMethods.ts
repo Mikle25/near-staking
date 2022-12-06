@@ -5,10 +5,9 @@ import {
   ChangeFunctionCallOptions,
   ViewFunctionCallOptions,
 } from 'near-api-js/lib/account';
-// import { ToastError } from '@lidofinance/lido-ui';
-// import { handleError } from "../utils";
 
 const DEF_GAS = '300000000000000';
+const DEF_STORAGE_COST = 0.1;
 
 type SendMethods =
   | 'deposit'
@@ -31,7 +30,7 @@ type ViewMethods =
   | 'get_full';
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-const useContract = () => {
+const useContractMethods = () => {
   const { initialNear, contractId } = useConnection();
 
   const functionCall = useCallback(
@@ -44,7 +43,7 @@ const useContract = () => {
 
       const value = utils.format.parseNearAmount(props.value);
       const attachedDeposit = utils.format.parseNearAmount(
-        String(Number(props.value) + 0.1),
+        String(Number(props.value) + DEF_STORAGE_COST),
       );
 
       const options: ChangeFunctionCallOptions = {
@@ -395,4 +394,4 @@ const useContract = () => {
   };
 };
 
-export default useContract;
+export default useContractMethods;

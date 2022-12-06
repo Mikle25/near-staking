@@ -1,6 +1,9 @@
 import styled from 'styled-components';
-import { Box } from '@lidofinance/lido-ui';
-import { Option as OptionLd, Select as SelectLd } from '@lidofinance/select';
+import {
+  Option as OptionLd,
+  Select as SelectLd,
+  Box,
+} from '@lidofinance/lido-ui';
 
 const FormWrapper = styled.div`
   display: flex;
@@ -74,8 +77,9 @@ const FieldAmount = styled.div`
   display: flex;
   gap: 10px;
   padding: 10px 5px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
+  border-radius: ${({ theme }) => theme.borderRadiuses[3]}px;
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 20px rgba(35, 122, 255, 0.7);
 `;
 
 export {

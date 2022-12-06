@@ -5,8 +5,8 @@ import {
   Identicon,
   External,
   Copy,
+  Address,
 } from '@lidofinance/lido-ui';
-import { Address } from '@lidofinance/address';
 import { useCopyToClipboard } from 'hooks';
 import { FC, useCallback, useMemo } from 'react';
 import {
