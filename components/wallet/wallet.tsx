@@ -10,7 +10,7 @@ import { WalletComponent } from './types';
 import { useAccount } from '../../providers/account';
 import { SymbolChain } from '../../config/symbolChain';
 import { useStats } from '../../providers/stats';
-import { toPercentage } from '../../utils/helpers';
+import { formatDecimals, toPercentage } from '../../utils/helpers';
 import {
   Accordion,
   AccordionItem,
@@ -20,6 +20,7 @@ import {
 } from './WalletStyles';
 import { useInvestments } from '../../providers/investments';
 import useTimer from '../../hooks/useTimer';
+import useContractMethods from '../../hooks/useContractMethods';
 // import { utils } from 'near-api-js';
 
 const Wallet: WalletComponent = (props) => {
@@ -28,6 +29,16 @@ const Wallet: WalletComponent = (props) => {
   const { totalInvestment, investmentValidators } = useInvestments();
   const { stats } = useStats();
   const time = useTimer(statsAccStakeUnstake.delayedWithdrawalDetails.epoch);
+  const { functionCall } = useContractMethods();
+
+  const claim = async () => {
+    try {
+      const a = await functionCall({ methodName: 'take_delayed_withdrawal' });
+      console.log(a);
+    } catch (e) {
+      console.log(e);
+    }
+  };
 
   return (
     <WalletCard {...props}>
@@ -36,7 +47,10 @@ const Wallet: WalletComponent = (props) => {
           title={`Available ${SymbolChain.NEAR} balance`}
           loading={loading}
           value={
-            <FormatToken balance={balanceNear} symbol={SymbolChain.NEAR} />
+            <FormatToken
+              balance={formatDecimals(balanceNear)}
+              symbol={SymbolChain.NEAR}
+            />
           }
         />
         <WalletCardAccount account={accountId} />
@@ -52,12 +66,16 @@ const Wallet: WalletComponent = (props) => {
           value={
             <div>
               <FormatToken
-                balance={statsAccStakeUnstake.balanceStaked.totalToken}
+                balance={formatDecimals(
+                  statsAccStakeUnstake.balanceStaked.totalToken,
+                )}
                 symbol={SymbolChain.EX_NEAR}
               />
               <div>
                 <FormatToken
-                  balance={statsAccStakeUnstake.balanceStaked.totalNear}
+                  balance={formatDecimals(
+                    statsAccStakeUnstake.balanceStaked.totalNear,
+                  )}
                   symbol={SymbolChain.NEAR}
                   style={{
                     fontWeight: 400,
@@ -94,13 +112,15 @@ const Wallet: WalletComponent = (props) => {
             ) : (
               <AccordionWrapper>
                 <Accordion
-                  summary={`Total investments: ${totalInvestment} ${SymbolChain.EX_NEAR}`}
+                  summary={`Total investments: ${formatDecimals(
+                    totalInvestment,
+                  )} ${SymbolChain.EX_NEAR}`}
                 >
                   {investmentValidators.map((e) => (
                     <AccordionItem key={e.accountId}>
                       <span>{e.accountId}</span>
                       <FormatToken
-                        balance={e.balance}
+                        balance={formatDecimals(e.balance)}
                         symbol={SymbolChain.EX_NEAR}
                       />
                     </AccordionItem>
@@ -131,9 +151,9 @@ const Wallet: WalletComponent = (props) => {
               value={
                 <>
                   <FormatToken
-                    balance={
-                      statsAccStakeUnstake.delayedWithdrawalDetails.balance
-                    }
+                    balance={formatDecimals(
+                      statsAccStakeUnstake.delayedWithdrawalDetails.balance,
+                    )}
                     symbol={SymbolChain.NEAR}
                   />
 
@@ -144,7 +164,7 @@ const Wallet: WalletComponent = (props) => {
 
             <WalletDirection align="center">
               {!statsAccStakeUnstake.delayedWithdrawalDetails.epoch && (
-                <WalletBtn>Claim</WalletBtn>
+                <WalletBtn onClick={claim}>Claim</WalletBtn>
               )}
             </WalletDirection>
           </WalletCardRow>

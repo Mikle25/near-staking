@@ -61,10 +61,10 @@ export const FormUnstake: FormProps = () => {
     if (typeUnstake === TYPE_UNSTAKE.delayed) {
       return isCheckedInvestor
         ? validator.balance
-        : statsAccStakeUnstake.balanceStaked.staked;
+        : statsAccStakeUnstake.balanceStaked.totalToken;
     }
 
-    return statsAccStakeUnstake.balanceStaked.staked;
+    return statsAccStakeUnstake.balanceStaked.totalToken;
   };
 
   const generalFund = () => {

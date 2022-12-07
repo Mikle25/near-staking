@@ -21,6 +21,7 @@ import iconNear from '../../assets/icons/near.svg';
 import { SymbolChain } from 'config/symbolChain';
 import { ERRORS } from '../../utils';
 import useContractMethods from '../../hooks/useContractMethods';
+import { formatDecimals } from '../../utils/helpers';
 
 type InstantUnstakeProps = {
   amount: string;
@@ -60,7 +61,7 @@ const InstantUnstakeModal: FC<InstantUnstakeProps> = ({
           <Text>Processing</Text>
 
           <Text size="sm">
-            You are now withdrawing {amount} {SymbolChain.NEAR}
+            You are now withdrawing {formatDecimals(amount)} {SymbolChain.NEAR}
           </Text>
         </ModalRespStatus>,
       );
@@ -116,7 +117,7 @@ const InstantUnstakeModal: FC<InstantUnstakeProps> = ({
             </ModalContentBlock>
 
             <FieldAmount>
-              <Text size="md">Unstake: {amount}</Text>
+              <Text size="md">Unstake: {formatDecimals(amount)}</Text>
               <TokenIcon icon={iconNear} />
             </FieldAmount>
 

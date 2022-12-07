@@ -2,6 +2,7 @@ import useContractMethods from './useContractMethods';
 import { useEffect, useState } from 'react';
 import { IFund } from '../types/methodsContract';
 import { handleError } from 'utils';
+import { utils } from 'near-api-js';
 
 const UseExchangeRate = (): { isRate: number } => {
   const { functionView } = useContractMethods();
@@ -14,7 +15,9 @@ const UseExchangeRate = (): { isRate: number } => {
         const respFund: IFund = await functionView('get_fund');
 
         if (respFund) {
-          const rate = Number(respFund.common_balance) / Number(supply);
+          const rate =
+            Number(utils.format.formatNearAmount(respFund.common_balance)) /
+            Number(utils.format.formatNearAmount(supply));
 
           setRate(isFinite(rate) ? rate : 1);
         }

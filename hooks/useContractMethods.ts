@@ -36,7 +36,7 @@ const useContractMethods = () => {
   const functionCall = useCallback(
     async (props: {
       methodName: SendMethods;
-      value: string;
+      value?: string;
       validatorId?: string;
     }) => {
       const { walletConnection } = await initialNear();
@@ -83,13 +83,12 @@ const useContractMethods = () => {
           options.args = {
             token_amount: value,
           };
-          options.attachedDeposit = value;
+          options.attachedDeposit = utils.format.parseNearAmount('0.02');
           break;
         case 'take_delayed_withdrawal':
-          options.args = {
-            delayed_withdrawal_account_id: value,
-          };
-          options.attachedDeposit = value;
+          // options.args = {
+          //   delayed_withdrawal_account_id: value,
+          // };
           break;
         default:
       }

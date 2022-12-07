@@ -2,11 +2,11 @@ import { useFormik, FormikConfig, FormikValues } from 'formik';
 import * as yup from 'yup';
 
 interface UseInputProps extends FormikConfig<FormikValues> {
-  balance: string;
+  balance: string | number;
   walletConnected: boolean;
   checked?: boolean;
   validator?: string;
-  fund?: string;
+  fund?: string | number;
 }
 
 export const useInput = (props: UseInputProps): FormikValues => {

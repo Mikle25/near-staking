@@ -3,6 +3,7 @@ import { SymbolChain } from '../../config/symbolChain';
 import type { FormInfoProps } from './types';
 import { useMemo } from 'react';
 import useExchangeRate from '../../hooks/useExchangeRate';
+import { formatDecimals } from 'utils/helpers';
 
 const FormInfo: FormInfoProps = (props) => {
   const { amount, symbol, typeForm } = props;
@@ -11,10 +12,6 @@ const FormInfo: FormInfoProps = (props) => {
   const exchange = useMemo(() => {
     switch (typeForm) {
       case 'stake':
-        // if (!isAccountRegistered) {
-        //   return +amount / isRate - Number(storagePrice);
-        //   return +amount / isRate;
-        // }
         return +amount / isRate;
       case 'unstake':
         return +amount * isRate;
@@ -26,15 +23,15 @@ const FormInfo: FormInfoProps = (props) => {
   return (
     <DataTable>
       <DataTableRow title="You will receive">
-        = {exchange || '0.0'} {symbol}
+        = {formatDecimals(exchange) || '0.0'} {symbol}
       </DataTableRow>
       {typeForm === 'stake' ? (
         <DataTableRow title="Exchange rate">
-          1 {SymbolChain.NEAR} = {isRate} {SymbolChain.EX_NEAR}
+          1 {SymbolChain.NEAR} = {formatDecimals(isRate)} {SymbolChain.EX_NEAR}
         </DataTableRow>
       ) : (
         <DataTableRow title="Exchange rate">
-          1 {SymbolChain.EX_NEAR} = {isRate} {SymbolChain.NEAR}
+          1 {SymbolChain.EX_NEAR} = {formatDecimals(isRate)} {SymbolChain.NEAR}
         </DataTableRow>
       )}
 

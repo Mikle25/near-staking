@@ -51,8 +51,14 @@ export const FormStake: FormProps = () => {
     ],
   );
 
+  const balance = () => {
+    if (Number(balanceNear) - 0.25 <= 0) return 0;
+
+    return Number(balanceNear) - 0.25;
+  };
+
   const { values, errors, handleChange, handleSubmit, setValues } = useInput({
-    balance: balanceNear,
+    balance: balance(),
     checked: !isCheckedInvestor,
     validator: validator.accountId,
     walletConnected: connected,
@@ -64,7 +70,7 @@ export const FormStake: FormProps = () => {
 
   const onMax = () => {
     setValues({
-      amount: balanceNear,
+      amount: String(balance()),
     });
   };
 

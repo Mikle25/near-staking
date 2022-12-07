@@ -4,6 +4,6 @@ export type IFormatToken = Component<
   'span',
   {
     symbol: string;
-    balance: string;
+    balance: string | number;
   }
 >;

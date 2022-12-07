@@ -1,11 +1,8 @@
-import { utils } from 'near-api-js';
+const formatDecimals = (amount: number | string): number => {
+  const value = Number(amount);
+  if (!isFinite(value) || value <= 0) return 0;
 
-const formatYoctoNEARtoNear = (
-  value: number,
-  pow = -utils.format.NEAR_NOMINATION_EXP,
-): string => {
-  if (!isFinite(value)) return '0';
-  return String(Math.floor(+value * 10 ** pow * 10 ** 5) / 10 ** 5);
+  return Math.round(value * 10 ** 5) / 10 ** 5;
 };
 
 const toPercentage = (value = '0'): string => {
@@ -27,31 +24,4 @@ const formatWithCommas = (x: string | number): string =>
 //   );
 // };
 
-// const calcTime = (epoch: number) => {
-//   if (epoch === 0) return;
-//   // one epoch ~ 14 hour = 50400ms;
-//   const epochTime = 14;
-//   const currentTime = moment().unix();
-//   const timeEpoch = epoch * epochTime;
-//   const endDate = Math.floor((epoch * epochTime) / 24);
-//   const deadline = moment().add('days', endDate).endOf('day').unix();
-//
-//   const diff = deadline - currentTime;
-//   const days = diff > 0 ? Math.floor(diff / 60 / 60 / 24) : 0;
-//   const hours = diff > 0 ? Math.floor(diff / 60 / 60) % 24 : 0;
-//   const minutes = diff > 0 ? Math.floor(diff / 60) % 60 : 0;
-//   const seconds = diff > 0 ? Math.floor(diff) % 60 : 0;
-//
-//   console.log(days, hours, minutes, seconds);
-//
-//   // console.log(moment().add('days', endDate).format('DD MM YYYY HH:mm:ss'));
-//
-//   return moment().add('days', endDate).format('lll');
-// };
-
-export {
-  formatYoctoNEARtoNear,
-  toPercentage,
-  formatWithCommas,
-  // numberRounding,
-};
+export { toPercentage, formatWithCommas, formatDecimals };

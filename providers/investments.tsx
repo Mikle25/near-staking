@@ -8,9 +8,9 @@ import {
 } from 'react';
 import { useAccount } from './account';
 import useContractMethods from '../hooks/useContractMethods';
-import { utils } from 'near-api-js';
 import { handleError } from '../utils';
 import { IInvestorInvestment, IValidators } from '../types/methodsContract';
+import { utils } from 'near-api-js';
 
 export type Validators = { accountId: string; balance: string };
 
@@ -45,9 +45,7 @@ const InvestmentsProvider: FC = ({ children }) => {
           setInvestmentBalance(respInvestment?.distribution_registry ?? []);
 
           setTotalInvestment(
-            utils.format.formatNearAmount(
-              respInvestment?.staked_balance ?? '0',
-            ),
+            utils.format.formatNearAmount(respInvestment?.staked_balance),
           );
 
           setValidators(respValidators ?? []);
