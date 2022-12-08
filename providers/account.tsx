@@ -12,12 +12,9 @@ import useContractMethods from '../hooks/useContractMethods';
 // import { formatYoctoNEARtoNear } from '../utils/helpers';
 import InvestmentsProvider from './investments';
 import { utils } from 'near-api-js';
-import { ERRORS, handleError } from 'utils';
+import { ERRORS, handleError, RESERVED_FOR_TRX_FEES } from 'utils';
 import { IEpoch, IFullStats } from 'types/methodsContract';
 import { toast } from 'react-toastify';
-
-// trx fees NEAR in yoctoⓃ
-const RESERVED_FOR_TRX_FEES = '50000000000000000000000';
 
 interface InitialState {
   accountId: string;

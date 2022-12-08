@@ -5,6 +5,7 @@ import {
   ChangeFunctionCallOptions,
   ViewFunctionCallOptions,
 } from 'near-api-js/lib/account';
+import { DEF_GAS, DEF_STORAGE_COST } from '../utils';
 
 type TFunctionCallProps = {
   methodName: SendMethods;
@@ -12,9 +13,6 @@ type TFunctionCallProps = {
   validatorId?: string;
   attDepos?: string;
 };
-
-const DEF_GAS = '300000000000000';
-const DEF_STORAGE_COST = 0.1;
 
 type SendMethods =
   | 'deposit'

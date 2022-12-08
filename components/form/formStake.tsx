@@ -15,7 +15,7 @@ import { FormikValues } from 'formik';
 import SelectCustom from './SelectCustom';
 import useSelector from '../../hooks/useSelector';
 import { useInvestments } from '../../providers/investments';
-import { ERRORS } from '../../utils';
+import { ACC_STORAGE_COST, ERRORS } from '../../utils';
 
 export const FormStake: FormProps = () => {
   const { functionCall } = useContractMethods();
@@ -52,9 +52,9 @@ export const FormStake: FormProps = () => {
   );
 
   const balance = () => {
-    if (Number(balanceNear) - 0.25 <= 0) return 0;
+    if (Number(balanceNear) - ACC_STORAGE_COST <= 0) return 0;
 
-    return Number(balanceNear) - 0.25;
+    return Number(balanceNear) - ACC_STORAGE_COST;
   };
 
   const { values, errors, handleChange, handleSubmit, setValues } = useInput({
