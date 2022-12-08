@@ -40,7 +40,10 @@ interface InitialState {
       investmentStakedBalance: string;
     };
     isAccRegistered: boolean;
-    storageStakingPrice: string;
+    storageStakingPrice: {
+      storageDelayedWithdrawalFundAccount: string;
+      storageTokenAccount: string;
+    };
     delayedWithdrawalDetails: {
       epoch: number | undefined;
       balance: string;
@@ -75,7 +78,10 @@ const initialState = {
       investmentStakedBalance: '0',
     },
     isAccRegistered: false,
-    storageStakingPrice: '0',
+    storageStakingPrice: {
+      storageDelayedWithdrawalFundAccount: '0',
+      storageTokenAccount: '0',
+    },
     delayedWithdrawalDetails: {
       epoch: undefined,
       balance: '0',
@@ -133,7 +139,10 @@ const AccountProvider: FC = ({ children }) => {
         investmentStakedBalance: '0',
       },
       isAccRegistered: false,
-      storageStakingPrice: '0',
+      storageStakingPrice: {
+        storageDelayedWithdrawalFundAccount: '0',
+        storageTokenAccount: '0',
+      },
       delayedWithdrawalDetails: {
         epoch: undefined,
         balance: '0',
@@ -221,9 +230,15 @@ const AccountProvider: FC = ({ children }) => {
         },
         isAccRegistered:
           fullStats.account_balance.base_account_balance !== null ?? false,
-        storageStakingPrice: utils.format.formatNearAmount(
-          fullStats.storage_staking_price?.per_fungible_token_account ?? '0',
-        ),
+        storageStakingPrice: {
+          storageDelayedWithdrawalFundAccount: utils.format.formatNearAmount(
+            fullStats.storage_staking_price
+              ?.per_delayed_withdrawal_fund_account ?? '0',
+          ),
+          storageTokenAccount: utils.format.formatNearAmount(
+            fullStats.storage_staking_price?.per_fungible_token_account ?? '0',
+          ),
+        },
         delayedWithdrawalDetails: {
           epoch:
             fullStats.delayed_withdrawal_details

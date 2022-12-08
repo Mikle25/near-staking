@@ -122,7 +122,6 @@ export const FormStake: FormProps = () => {
         <FormInfo
           amount={values.amount}
           symbol={SymbolChain.EX_NEAR}
-          storagePrice={statsAccStakeUnstake?.storageStakingPrice}
           isAccountRegistered={statsAccStakeUnstake?.isAccRegistered}
           typeForm="stake"
         />

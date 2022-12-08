@@ -6,6 +6,13 @@ import {
   ViewFunctionCallOptions,
 } from 'near-api-js/lib/account';
 
+type TFunctionCallProps = {
+  methodName: SendMethods;
+  value?: string;
+  validatorId?: string;
+  attDepos?: string;
+};
+
 const DEF_GAS = '300000000000000';
 const DEF_STORAGE_COST = 0.1;
 
@@ -34,11 +41,7 @@ const useContractMethods = () => {
   const { initialNear, contractId } = useConnection();
 
   const functionCall = useCallback(
-    async (props: {
-      methodName: SendMethods;
-      value?: string;
-      validatorId?: string;
-    }) => {
+    async (props: TFunctionCallProps) => {
       const { walletConnection } = await initialNear();
 
       const value = utils.format.parseNearAmount(props.value);
@@ -83,7 +86,9 @@ const useContractMethods = () => {
           options.args = {
             token_amount: value,
           };
-          options.attachedDeposit = utils.format.parseNearAmount('0.02');
+          options.attachedDeposit = utils.format.parseNearAmount(
+            props.attDepos,
+          );
           break;
         case 'take_delayed_withdrawal':
           // options.args = {
