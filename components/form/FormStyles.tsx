@@ -3,6 +3,7 @@ import {
   Option as OptionLd,
   Select as SelectLd,
   Box,
+  Input as StyleInput,
 } from '@lidofinance/lido-ui';
 
 const FormWrapper = styled.div`
@@ -82,6 +83,12 @@ const FieldAmount = styled.div`
   box-shadow: 0 0 20px rgba(35, 122, 255, 0.7);
 `;
 
+const Input = styled(StyleInput)`
+  & span {
+    z-index: 100;
+  }
+`;
+
 export {
   Header,
   InputWrapper,
@@ -94,4 +101,5 @@ export {
   ModalContentBlock,
   ModalRespStatus,
   FieldAmount,
+  Input,
 };

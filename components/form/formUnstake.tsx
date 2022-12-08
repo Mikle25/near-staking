@@ -1,6 +1,12 @@
-import { Button, Input } from '@lidofinance/lido-ui';
+import { Button } from '@lidofinance/lido-ui';
 import React, { useCallback, useState } from 'react';
-import { FormWrapper, Header, InfoPanel, InputWrapper } from './FormStyles';
+import {
+  FormWrapper,
+  Header,
+  InfoPanel,
+  Input,
+  InputWrapper,
+} from './FormStyles';
 import type { FormProps } from './types';
 import MaxButton from '../maxButton';
 import TokenIcon from '../tokenIcon';
