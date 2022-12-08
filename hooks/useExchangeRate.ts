@@ -16,8 +16,8 @@ const UseExchangeRate = (): { isRate: number } => {
 
         if (respFund) {
           const rate =
-            Number(utils.format.formatNearAmount(respFund.common_balance)) /
-            Number(utils.format.formatNearAmount(supply));
+            Number(utils.format.formatNearAmount(supply)) /
+            Number(utils.format.formatNearAmount(respFund.common_balance));
 
           setRate(isFinite(rate) ? rate : 1);
         }

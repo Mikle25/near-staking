@@ -12,9 +12,9 @@ const FormInfo: FormInfoProps = (props) => {
   const exchange = useMemo(() => {
     switch (typeForm) {
       case 'stake':
-        return +amount / isRate;
-      case 'unstake':
         return +amount * isRate;
+      case 'unstake':
+        return +amount / isRate;
       default:
         return 0;
     }

@@ -375,22 +375,6 @@ const useContractMethods = () => {
   // }, [initialNear]);
 
   return {
-    // deposit,
-    // depositOnValidator,
-    // instantWithdraw,
-    // delayWithdraw,
-    // delayWithdrawFromValidator,
-    // getTokenAccountBalance,
-    // getManagementFoundAmount,
-    // getTotalTokenSupply,
-    // isAccountRegistered,
-    // getStorageStakingPrice,
-    // getAvailableForStakingBalance,
-    // getInvestor,
-    // canTakeDelayedWithdrawal,
-    // getInvestorInvestments,
-    // getValidatorInfo,
-    // getManagementFund,
     functionCall,
     functionView,
   };
