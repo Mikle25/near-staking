@@ -20,6 +20,10 @@ export const WalletBtn = styled(Button)`
 
 export const Accordion = styled(LidoAccordion)`
   background: rgba(0, 0, 0, 0.1);
+
+  & div {
+    color: white;
+  }
 `;
 
 export const AccordionItem = styled.div`

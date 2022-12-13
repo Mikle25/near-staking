@@ -26,7 +26,7 @@ export const ConnectButton = styled.button`
   border-radius: 10px;
   background-color: transparent;
   border: none;
-  color: white;
+  color: ${({ theme }) => theme.colors.text};
 
   &:not([disabled]):hover {
     cursor: pointer;
