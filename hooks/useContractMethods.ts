@@ -15,7 +15,8 @@ type TFunctionCallProps = {
 };
 
 type SendMethods =
-  | 'deposit'
+  | 'deposit_1'
+  // | 'deposit_2'
   | 'deposit_on_validator'
   | 'instant_withdraw'
   | 'delayed_withdraw'
@@ -55,11 +56,14 @@ const useContractMethods = () => {
       };
 
       switch (props.methodName) {
-        case 'deposit':
-          options.args = {
-            near_amount: value,
-          };
-          options.attachedDeposit = attachedDeposit;
+        // case 'deposit_2':
+        //   options.args = {
+        //     near_amount: value,
+        //   };
+        //   options.attachedDeposit = attachedDeposit;
+        //   break;
+        case 'deposit_1':
+          options.attachedDeposit = value;
           break;
         case 'deposit_on_validator':
           options.args = {

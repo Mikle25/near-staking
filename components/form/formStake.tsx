@@ -21,7 +21,7 @@ import { FormikValues } from 'formik';
 import SelectCustom from './SelectCustom';
 import useSelector from '../../hooks/useSelector';
 import { useInvestments } from '../../providers/investments';
-import { ACC_STORAGE_COST, ERRORS } from '../../utils';
+import { ERRORS } from '../../utils';
 
 export const FormStake: FormProps = () => {
   const { functionCall } = useContractMethods();
@@ -47,7 +47,7 @@ export const FormStake: FormProps = () => {
             value: amount,
             validatorId: validator.accountId,
           })
-        : await functionCall({ methodName: 'deposit', value: amount });
+        : await functionCall({ methodName: 'deposit_1', value: amount });
     },
     [
       checkEpochSynchronized,
@@ -58,9 +58,9 @@ export const FormStake: FormProps = () => {
   );
 
   const balance = () => {
-    if (Number(balanceNear) - ACC_STORAGE_COST <= 0) return 0;
+    if (Number(balanceNear) <= 0) return 0;
 
-    return Number(balanceNear) - ACC_STORAGE_COST;
+    return Number(balanceNear);
   };
 
   const { values, errors, handleChange, handleSubmit, setValues } = useInput({
@@ -129,6 +129,9 @@ export const FormStake: FormProps = () => {
           amount={values.amount}
           symbol={SymbolChain.EX_NEAR}
           isAccountRegistered={statsAccStakeUnstake?.isAccRegistered}
+          storagePrice={
+            statsAccStakeUnstake?.storageStakingPrice.storageTokenAccount
+          }
           typeForm="stake"
         />
 

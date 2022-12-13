@@ -6,19 +6,22 @@ import useExchangeRate from '../../hooks/useExchangeRate';
 import { formatDecimals } from 'utils/helpers';
 
 const FormInfo: FormInfoProps = (props) => {
-  const { amount, symbol, typeForm } = props;
+  const { amount, symbol, typeForm, isAccountRegistered, storagePrice } = props;
   const { isRate } = useExchangeRate();
 
   const exchange = useMemo(() => {
     switch (typeForm) {
       case 'stake':
-        return +amount * isRate;
+        if (!isAccountRegistered) {
+          return +amount / isRate - Number(storagePrice);
+        }
+        return +amount / isRate;
       case 'unstake':
         return +amount / isRate;
       default:
         return 0;
     }
-  }, [amount, isRate, typeForm]);
+  }, [amount, isAccountRegistered, isRate, storagePrice, typeForm]);
 
   return (
     <DataTable>

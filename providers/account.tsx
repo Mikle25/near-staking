@@ -12,9 +12,10 @@ import useContractMethods from '../hooks/useContractMethods';
 // import { formatYoctoNEARtoNear } from '../utils/helpers';
 import InvestmentsProvider from './investments';
 import { utils } from 'near-api-js';
-import { ERRORS, handleError, RESERVED_FOR_TRX_FEES } from 'utils';
+import { ERRORS, handleError } from 'utils';
 import { IEpoch, IFullStats } from 'types/methodsContract';
 import { toast } from 'react-toastify';
+import { availableBalance } from 'utils/helpers';
 
 interface InitialState {
   accountId: string;
@@ -180,11 +181,10 @@ const AccountProvider: FC = ({ children }) => {
       // const hash = window.location.search.match(/transactionHashes=\w+/)?.[0];
       // console.log(hash?.replace('transactionHashes=', ''));
 
-      const availableNearBalance = String(
-        +utils.format.formatNearAmount(respBalance.total) -
-          +utils.format.formatNearAmount(respBalance.stateStaked) -
-          +utils.format.formatNearAmount(RESERVED_FOR_TRX_FEES),
-      );
+      const availableNearBalance = availableBalance({
+        total: respBalance.total,
+        staked: respBalance.stateStaked,
+      });
 
       setBalanceNear(availableNearBalance);
 
@@ -264,11 +264,10 @@ const AccountProvider: FC = ({ children }) => {
       const accId = walletConnection.account().accountId;
       const respBalance = await walletConnection.account().getAccountBalance();
 
-      const availableNearBalance = String(
-        +utils.format.formatNearAmount(respBalance.total) -
-          +utils.format.formatNearAmount(respBalance.stateStaked) -
-          +utils.format.formatNearAmount(RESERVED_FOR_TRX_FEES),
-      );
+      const availableNearBalance = availableBalance({
+        total: respBalance.total,
+        staked: respBalance.stateStaked,
+      });
 
       setConnected(walletConnection.isSignedIn());
       setAccountId(accId);
