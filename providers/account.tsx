@@ -9,11 +9,10 @@ import {
 } from 'react';
 import { useConnection } from './connect';
 import useContractMethods from '../hooks/useContractMethods';
-// import { formatYoctoNEARtoNear } from '../utils/helpers';
 import InvestmentsProvider from './investments';
 import { utils } from 'near-api-js';
 import { ERRORS, handleError } from 'utils';
-import { IEpoch, IFullStats } from 'types/methodsContract';
+import { IEpoch, IFullStatsAcc } from 'types/methodsContract';
 import { toast } from 'react-toastify';
 import { availableBalance } from 'utils/helpers';
 
@@ -173,8 +172,8 @@ const AccountProvider: FC = ({ children }) => {
 
       const acc = walletConnection.account();
       const respBalance = await acc.getAccountBalance();
-      const fullStats: IFullStats = await functionView(
-        'get_full',
+      const fullStatsAcc: IFullStatsAcc = await functionView(
+        'get_full_for_account',
         acc.accountId,
       );
 
@@ -191,61 +190,62 @@ const AccountProvider: FC = ({ children }) => {
       setStatsAccStakeUnstake({
         balanceStaked: {
           totalToken: utils.format.formatNearAmount(
-            fullStats.account_balance.base_account_balance !== null
-              ? fullStats.account_balance.base_account_balance.token_balance
+            fullStatsAcc.account_balance.base_account_balance !== null
+              ? fullStatsAcc.account_balance.base_account_balance.token_balance
               : '0',
           ),
           totalNear: utils.format.formatNearAmount(
-            fullStats.account_balance.base_account_balance !== null
-              ? fullStats.account_balance.base_account_balance
+            fullStatsAcc.account_balance.base_account_balance !== null
+              ? fullStatsAcc.account_balance.base_account_balance
                   .common_near_balance
               : '0',
           ),
           staked: utils.format.formatNearAmount(
-            fullStats.account_balance.base_account_balance !== null
-              ? fullStats.account_balance.base_account_balance
+            fullStatsAcc.account_balance.base_account_balance !== null
+              ? fullStatsAcc.account_balance.base_account_balance
                   .classic_near_balance
               : '0',
           ),
           investments: utils.format.formatNearAmount(
-            fullStats.account_balance?.investment_account_balance ?? '0',
+            fullStatsAcc.account_balance?.investment_account_balance ?? '0',
           ),
         },
         managementFund: {
           unstakedBalance: utils.format.formatNearAmount(
-            fullStats.fund?.classic_unstaked_balance ?? '0',
+            fullStatsAcc.full.fund?.classic_unstaked_balance ?? '0',
           ),
           stakedBalance: utils.format.formatNearAmount(
-            fullStats.fund?.classic_staked_balance ?? '0',
+            fullStatsAcc.full.fund?.classic_staked_balance ?? '0',
           ),
           total: utils.format.formatNearAmount(
-            fullStats.fund?.common_balance ?? '0',
+            fullStatsAcc.full.fund?.common_balance ?? '0',
           ),
           investmentStakedBalance: utils.format.formatNearAmount(
-            fullStats.fund.investment_staked_balance ?? '0',
+            fullStatsAcc.full.fund.investment_staked_balance ?? '0',
           ),
         },
         isAccRegistered:
-          fullStats.account_balance.base_account_balance !== null ?? false,
+          fullStatsAcc.account_balance.base_account_balance !== null ?? false,
         storageStakingPrice: {
           storageDelayedWithdrawalFundAccount: utils.format.formatNearAmount(
-            fullStats.storage_staking_price
+            fullStatsAcc.full.storage_staking_price
               ?.per_delayed_withdrawal_fund_account ?? '0',
           ),
           storageTokenAccount: utils.format.formatNearAmount(
-            fullStats.storage_staking_price?.per_fungible_token_account ?? '0',
+            fullStatsAcc.full.storage_staking_price
+              ?.per_fungible_token_account ?? '0',
           ),
         },
         delayedWithdrawalDetails: {
           epoch:
-            fullStats.delayed_withdrawal_details
+            fullStatsAcc.delayed_withdrawal_details
               ?.epoch_quantity_to_take_delayed_withdrawal,
           balance: utils.format.formatNearAmount(
-            fullStats.delayed_withdrawal_details?.near_amount ?? '0',
+            fullStatsAcc.delayed_withdrawal_details?.near_amount ?? '0',
           ),
         },
         isInvestor:
-          fullStats.account_balance.investment_account_balance !== null ??
+          fullStatsAcc.account_balance.investment_account_balance !== null ??
           false,
       });
     } catch (e) {

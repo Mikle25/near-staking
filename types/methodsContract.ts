@@ -49,10 +49,27 @@ export interface IInvestorInvestment {
   staked_balance: string;
 }
 
+interface IStorageStakingRequestedCoverage {
+  per_method_delayed_withdraw: string;
+  per_method_delayed_withdraw_from_validator: [string, string[]];
+  per_method_deposit: string;
+  per_method_deposit_on_validator: [string, string[]];
+}
+
 export interface IFullStats {
-  account_balance: IBalanceStaked;
-  delayed_withdrawal_details: IDelayWithdrawalDetails;
+  fee_registry_light: {
+    instant_withdraw_fee: { numerator: number; denominator: number };
+    reward_fee: { numerator: number; denominator: number };
+  };
   fund: IFund;
   storage_staking_price: IStorageStakingPrice;
   total_token_supply: string;
+}
+
+export interface IFullStatsAcc {
+  account_balance: IBalanceStaked;
+  delayed_withdrawal_details: IDelayWithdrawalDetails;
+  full: IFullStats;
+  investor_investment: IInvestorInvestment;
+  storage_staking_requested_coverage: IStorageStakingRequestedCoverage;
 }

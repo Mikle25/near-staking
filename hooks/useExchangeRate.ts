@@ -1,6 +1,6 @@
 import useContractMethods from './useContractMethods';
 import { useEffect, useState } from 'react';
-import { IFund } from '../types/methodsContract';
+import { IFullStats } from '../types/methodsContract';
 import { handleError } from 'utils';
 import { utils } from 'near-api-js';
 
@@ -11,13 +11,12 @@ const UseExchangeRate = (): { isRate: number } => {
   useEffect(() => {
     (async () => {
       try {
-        const supply: string = await functionView('get_total_token_supply');
-        const respFund: IFund = await functionView('get_fund');
+        const fullInfo: IFullStats = await functionView('get_full');
 
-        if (respFund) {
+        if (fullInfo) {
           const rate =
-            Number(utils.format.formatNearAmount(supply)) /
-            Number(utils.format.formatNearAmount(respFund.common_balance));
+            Number(utils.format.formatNearAmount(fullInfo.total_token_supply)) /
+            Number(utils.format.formatNearAmount(fullInfo.fund.common_balance));
 
           setRate(isFinite(rate) ? rate : 1);
         }

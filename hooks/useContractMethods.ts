@@ -33,7 +33,9 @@ type ViewMethods =
   | 'get_account_balance'
   | 'get_fund'
   | 'get_delayed_withdrawal_details'
-  | 'get_full';
+  | 'get_full'
+  | 'get_full_for_account'
+  | 'get_storage_staking_requested_coverage';
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 const useContractMethods = () => {
@@ -63,6 +65,9 @@ const useContractMethods = () => {
         //   options.attachedDeposit = attachedDeposit;
         //   break;
         case 'deposit_1':
+          options.args = {
+            near_amount: value,
+          };
           options.attachedDeposit = value;
           break;
         case 'deposit_on_validator':
@@ -125,7 +130,7 @@ const useContractMethods = () => {
         case 'get_account_balance':
         case 'get_investor_investment':
         case 'get_delayed_withdrawal_details':
-        case 'get_full':
+        case 'get_full_for_account':
           options.args = {
             account_id: elem,
           };
@@ -135,6 +140,7 @@ const useContractMethods = () => {
         case 'get_fund':
         case 'get_validator_registry':
         case 'get_current_epoch_height':
+        case 'get_full':
           break;
         case 'can_take_delayed_withdrawal':
           options.args = {
