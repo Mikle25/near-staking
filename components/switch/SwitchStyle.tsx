@@ -42,6 +42,8 @@ const Label = styled.div<TSwitch>`
   opacity: ${(props) => (props.checked ? 1 : 0.5)};
   transition: opacity 0.3s ease;
 
+  text-transform: capitalize;
+
   :hover {
     cursor: pointer;
   }

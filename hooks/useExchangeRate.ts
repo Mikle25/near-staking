@@ -4,7 +4,7 @@ import { IFullStats } from '../types/methodsContract';
 import { handleError } from 'utils';
 import { utils } from 'near-api-js';
 
-const UseExchangeRate = (): { isRate: number } => {
+const UseExchangeRate = (typeForm: string): { isRate: number } => {
   const { functionView } = useContractMethods();
   const [isRate, setRate] = useState(1);
 
@@ -15,8 +15,19 @@ const UseExchangeRate = (): { isRate: number } => {
 
         if (fullInfo) {
           const rate =
-            Number(utils.format.formatNearAmount(fullInfo.total_token_supply)) /
-            Number(utils.format.formatNearAmount(fullInfo.fund.common_balance));
+            typeForm === 'stake'
+              ? Number(
+                  utils.format.formatNearAmount(fullInfo.total_token_supply),
+                ) /
+                Number(
+                  utils.format.formatNearAmount(fullInfo.fund.common_balance),
+                )
+              : Number(
+                  utils.format.formatNearAmount(fullInfo.fund.common_balance),
+                ) /
+                Number(
+                  utils.format.formatNearAmount(fullInfo.total_token_supply),
+                );
 
           setRate(isFinite(rate) ? rate : 1);
         }
@@ -24,7 +35,7 @@ const UseExchangeRate = (): { isRate: number } => {
         handleError(e);
       }
     })();
-  }, [functionView]);
+  }, [functionView, typeForm]);
 
   return {
     isRate,

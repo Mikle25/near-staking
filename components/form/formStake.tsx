@@ -23,7 +23,7 @@ import useSelector from '../../hooks/useSelector';
 import { useInvestments } from '../../providers/investments';
 import { ERRORS } from '../../utils';
 
-export const FormStake: FormProps = () => {
+export const FormStake: FormProps = ({ typeForm }) => {
   const { functionCall } = useContractMethods();
   const {
     balanceNear,
@@ -63,16 +63,17 @@ export const FormStake: FormProps = () => {
     return Number(balanceNear);
   };
 
-  const { values, errors, handleChange, handleSubmit, setValues } = useInput({
-    balance: balance(),
-    checked: !isCheckedInvestor,
-    validator: validator.accountId,
-    walletConnected: connected,
-    onSubmit: onSubmit,
-    initialValues: {
-      amount: '',
-    },
-  });
+  const { values, errors, handleChange, handleSubmit, setValues, isValid } =
+    useInput({
+      balance: balance(),
+      checked: !isCheckedInvestor,
+      validator: validator.accountId,
+      walletConnected: connected,
+      onSubmit: onSubmit,
+      initialValues: {
+        amount: '',
+      },
+    });
 
   const onMax = () => {
     setValues({
@@ -117,7 +118,11 @@ export const FormStake: FormProps = () => {
           </InputWrapper>
 
           {connected ? (
-            <Button fullwidth type="submit">
+            <Button
+              fullwidth
+              type="submit"
+              disabled={!isValid || !values.amount}
+            >
               Submit
             </Button>
           ) : (
@@ -132,7 +137,7 @@ export const FormStake: FormProps = () => {
           storagePrice={
             statsAccStakeUnstake?.storageStakingPrice.storageTokenAccount
           }
-          typeForm="stake"
+          typeForm={typeForm}
         />
 
         {!statsAccStakeUnstake?.isAccRegistered && (

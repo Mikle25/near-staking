@@ -5,6 +5,7 @@ export type FormProps = Component<
   'div',
   {
     connected: boolean;
+    typeForm: string;
     balance?: string;
   }
 >;
@@ -14,7 +15,7 @@ export type FormInfoProps = Component<
   {
     symbol: string;
     amount: string;
-    typeForm: 'stake' | 'unstake';
+    typeForm: string;
     storagePrice?: string;
     isAccountRegistered?: boolean;
   }

@@ -9,11 +9,11 @@ export interface IBalanceStaked {
     common_near_balance: string;
     token_balance: string;
   };
-  investment_account_balance: string;
+  investment_account_balance: string | null;
 }
 
 export interface IStorageStakingPrice {
-  per_delayed_withdrawal_fund_account: string;
+  per_delayed_withdrawal_fund_delayed_withdrawal: string;
   per_delayed_withdrawal_fund_investment_withdrawal: string;
   per_fungible_token_account: string;
   per_validating_node_distribution: string;
@@ -51,9 +51,9 @@ export interface IInvestorInvestment {
 
 interface IStorageStakingRequestedCoverage {
   per_method_delayed_withdraw: string;
-  per_method_delayed_withdraw_from_validator: [string, string[]];
+  per_method_delayed_withdraw_from_validator: [string, string[]] | null;
   per_method_deposit: string;
-  per_method_deposit_on_validator: [string, string[]];
+  per_method_deposit_on_validator: [string, string[]] | null;
 }
 
 export interface IFullStats {

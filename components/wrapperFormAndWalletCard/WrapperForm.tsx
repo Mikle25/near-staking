@@ -6,8 +6,8 @@ import { FormStake, FormUnstake } from '../form';
 import { useAccount } from '../../providers/account';
 
 const SWITCH = {
-  stake: 'Stake',
-  unstake: 'Unstake',
+  stake: 'stake',
+  unstake: 'unstake',
 };
 
 const WrapperForm: FC = () => {
@@ -30,17 +30,9 @@ const WrapperForm: FC = () => {
 
       <Block>
         {isChecked === SWITCH.stake ? (
-          <FormStake
-            connected={connected}
-            // connect={connectWallet}
-            // balance={balanceNear}
-          />
+          <FormStake connected={connected} typeForm={isChecked} />
         ) : (
-          <FormUnstake
-            connected={connected}
-            // connect={connectWallet}
-            // balance={balanceStaked.token}
-          />
+          <FormUnstake connected={connected} typeForm={isChecked} />
         )}
       </Block>
     </>

@@ -7,17 +7,17 @@ import { formatDecimals } from 'utils/helpers';
 
 const FormInfo: FormInfoProps = (props) => {
   const { amount, symbol, typeForm, isAccountRegistered, storagePrice } = props;
-  const { isRate } = useExchangeRate();
+  const { isRate } = useExchangeRate(typeForm);
 
   const exchange = useMemo(() => {
     switch (typeForm) {
       case 'stake':
         if (!isAccountRegistered) {
-          return +amount / isRate - Number(storagePrice);
+          return +amount * isRate - Number(storagePrice);
         }
-        return +amount / isRate;
+        return +amount * isRate;
       case 'unstake':
-        return +amount / isRate;
+        return +amount * isRate;
       default:
         return 0;
     }

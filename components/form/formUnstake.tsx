@@ -1,4 +1,4 @@
-import { Button } from '@lidofinance/lido-ui';
+// import { Button } from '@lidofinance/lido-ui';
 import React, { useCallback, useState } from 'react';
 import {
   FormWrapper,
@@ -6,6 +6,7 @@ import {
   InfoPanel,
   Input,
   InputWrapper,
+  ModalContentBlock,
 } from './FormStyles';
 import type { FormProps } from './types';
 import MaxButton from '../maxButton';
@@ -18,49 +19,82 @@ import { SymbolChain } from '../../config/symbolChain';
 import FormInfo from './formInfo';
 import Switch from '../switch';
 import { useAccount } from '../../providers/account';
-import { FormikValues } from 'formik';
+// import { FormikValues } from 'formik';
 import SelectCustom from './SelectCustom';
 import useSelector from '../../hooks/useSelector';
 import { useInvestments } from '../../providers/investments';
-import InstantUnstakeModal from './instantUnstakeModal';
-import { ERRORS } from '../../utils';
+// import InstantUnstakeModal from './instantUnstakeModal';
+// import { ERRORS } from '../../utils';
+import UnstakeModal from './unstakeModal';
+import { Button, Text } from '@lidofinance/lido-ui';
 
-const TYPE_UNSTAKE = {
-  instant: 'Instant',
-  delayed: 'Delayed',
+export const TYPE_UNSTAKE = {
+  instant: 'instant',
+  delayed: 'delayed',
 };
 
-export const FormUnstake: FormProps = () => {
+export const FormUnstake: FormProps = ({ typeForm }) => {
   const { functionCall } = useContractMethods();
   const [typeUnstake, setTypeUnstake] = useState(TYPE_UNSTAKE.instant);
-  const { connected, statsAccStakeUnstake, checkEpochSynchronized } =
-    useAccount();
+  const { connected, statsAccStakeUnstake } = useAccount();
   const { validator, setValidator, isCheckedInvestor, setCheckedInvestor } =
     useSelector();
   const { investmentValidators } = useInvestments();
 
-  const submit = useCallback(
-    async ({ amount }: FormikValues) => {
-      const checkEpoch = await checkEpochSynchronized(
-        ERRORS.epochSynchronizedTrx,
-      );
-      if (typeUnstake === TYPE_UNSTAKE.instant || !checkEpoch) return;
+  const [isOpen, setOpen] = useState(false);
 
-      typeUnstake === TYPE_UNSTAKE.delayed && isCheckedInvestor
-        ? await functionCall({
-            methodName: 'delayed_withdraw_from_validator',
+  // const submit = useCallback(
+  //   async ({ amount }: FormikValues) => {
+  //     const checkEpoch = await checkEpochSynchronized(
+  //       ERRORS.epochSynchronizedTrx,
+  //     );
+  //     if (typeUnstake === TYPE_UNSTAKE.instant || !checkEpoch) return;
+  //
+  //     switch (typeUnstake) {
+  //       case TYPE_UNSTAKE.delayed:
+  //         return isCheckedInvestor
+  //           ? await functionCall({
+  //               methodName: 'delayed_withdraw_from_validator',
+  //               value: amount,
+  //               validatorId: validator.accountId,
+  //             })
+  //           : await functionCall({
+  //               methodName: 'delayed_withdraw',
+  //               value: amount,
+  //             });
+  //       case TYPE_UNSTAKE.instant:
+  //         return await functionCall({
+  //           methodName: 'instant_withdraw',
+  //           value: amount,
+  //         });
+  //       default:
+  //     }
+  //   },
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  //   [functionCall, typeUnstake, validator],
+  // );
+
+  const handleRequest = useCallback(
+    async (amount: string) => {
+      switch (typeUnstake) {
+        case TYPE_UNSTAKE.delayed:
+          return isCheckedInvestor
+            ? functionCall({
+                methodName: 'delayed_withdraw_from_validator',
+                value: amount,
+                validatorId: validator.accountId,
+              })
+            : functionCall({
+                methodName: 'delayed_withdraw',
+                value: amount,
+              });
+        case TYPE_UNSTAKE.instant:
+          return functionCall({
+            methodName: 'instant_withdraw',
             value: amount,
-            validatorId: validator.accountId,
-          })
-        : await functionCall({
-            methodName: 'delayed_withdraw',
-            value: amount,
-            attDepos:
-              statsAccStakeUnstake.storageStakingPrice
-                .storageDelayedWithdrawalFundAccount,
           });
-
-      handleReset();
+        default:
+      }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [functionCall, typeUnstake, validator],
@@ -89,7 +123,7 @@ export const FormUnstake: FormProps = () => {
     values,
     errors,
     handleChange,
-    handleSubmit,
+    // handleSubmit,
     setValues,
     handleReset,
     isValid,
@@ -99,7 +133,8 @@ export const FormUnstake: FormProps = () => {
     checked: !isCheckedInvestor,
     validator: validator.accountId,
     walletConnected: connected,
-    onSubmit: submit,
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    onSubmit: () => {},
     initialValues: {
       amount: '',
     },
@@ -127,7 +162,7 @@ export const FormUnstake: FormProps = () => {
       )}
 
       <FormWrapper>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={(e) => e.preventDefault()}>
           {statsAccStakeUnstake?.isInvestor &&
             typeUnstake === TYPE_UNSTAKE.delayed &&
             !!investmentValidators.length && (
@@ -155,18 +190,54 @@ export const FormUnstake: FormProps = () => {
           </InputWrapper>
 
           {connected ? (
-            typeUnstake === TYPE_UNSTAKE.instant &&
-            isValid &&
-            !!values.amount ? (
-              <InstantUnstakeModal
-                amount={values.amount}
-                handleReset={handleReset}
-              />
-            ) : (
-              <Button fullwidth type="submit">
+            // typeUnstake === TYPE_UNSTAKE.instant &&
+            // isValid &&
+            // !!values.amount ? (
+            //   <InstantUnstakeModal
+            //     amount={values.amount}
+            //     handleReset={handleReset}
+            //   />
+            // ) : (
+            //   <Button fullwidth type="submit">
+            //     Submit
+            //   </Button>
+            // )
+            <>
+              <Button
+                onClick={() => {
+                  if (!isValid || !values.amount) return;
+                  setOpen(true);
+                }}
+                disabled={!isValid || !values.amount}
+                fullwidth
+              >
                 Submit
               </Button>
-            )
+              {isValid && !!values.amount && (
+                <UnstakeModal
+                  title={
+                    typeUnstake === TYPE_UNSTAKE.instant
+                      ? 'Instant Unstake'
+                      : 'Delayed Unstake'
+                  }
+                  amount={values.amount}
+                  open={isOpen}
+                  setOpen={setOpen}
+                  submit={handleRequest}
+                  handleReset={handleReset}
+                  info={
+                    typeUnstake === TYPE_UNSTAKE.instant && (
+                      <ModalContentBlock>
+                        <Text size="sm">Fee: 0,3%</Text>
+                        <Text size="sm">
+                          The funds will be unlocked right away.
+                        </Text>
+                      </ModalContentBlock>
+                    )
+                  }
+                />
+              )}
+            </>
           ) : (
             <WalletConnect fullwidth />
           )}
@@ -175,7 +246,7 @@ export const FormUnstake: FormProps = () => {
         <FormInfo
           symbol={SymbolChain.NEAR}
           amount={values.amount}
-          typeForm="unstake"
+          typeForm={typeForm}
         />
 
         {typeUnstake === TYPE_UNSTAKE.delayed && (

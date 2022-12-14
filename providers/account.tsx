@@ -46,6 +46,12 @@ interface InitialState {
       balance: string;
     };
     isInvestor: boolean;
+    storageStakingRequestedCoverage: {
+      delayedWithdraw: string;
+      delayedWithdrawFromValidator: [string, string[]] | null;
+      deposit: string;
+      depositOnValidator: [string, string[]] | null;
+    };
   };
   checkEpochSynchronized: (msg: string) => Promise<boolean>;
   accStats: () => void;
@@ -84,6 +90,12 @@ const initialState = {
       balance: '0',
     },
     isInvestor: false,
+    storageStakingRequestedCoverage: {
+      delayedWithdraw: '0',
+      delayedWithdrawFromValidator: null,
+      deposit: '0',
+      depositOnValidator: null,
+    },
   },
 };
 
@@ -145,6 +157,12 @@ const AccountProvider: FC = ({ children }) => {
         balance: '0',
       },
       isInvestor: false,
+      storageStakingRequestedCoverage: {
+        delayedWithdraw: '0',
+        delayedWithdrawFromValidator: null,
+        deposit: '0',
+        depositOnValidator: null,
+      },
     });
   }, [initialNear]);
 
@@ -229,12 +247,13 @@ const AccountProvider: FC = ({ children }) => {
         storageStakingPrice: {
           storageDelayedWithdrawalFundAccount: utils.format.formatNearAmount(
             fullStatsAcc.full.storage_staking_price
-              ?.per_delayed_withdrawal_fund_account ?? '0',
+              ?.per_delayed_withdrawal_fund_delayed_withdrawal ?? '0',
           ),
           storageTokenAccount: utils.format.formatNearAmount(
             fullStatsAcc.full.storage_staking_price
               ?.per_fungible_token_account ?? '0',
           ),
+          // storageInvesterAcc: utils.format.formatNearAmount(fullStatsAcc.full.storage_staking_price)
         },
         delayedWithdrawalDetails: {
           epoch:
@@ -247,6 +266,21 @@ const AccountProvider: FC = ({ children }) => {
         isInvestor:
           fullStatsAcc.account_balance.investment_account_balance !== null ??
           false,
+        storageStakingRequestedCoverage: {
+          delayedWithdraw: utils.format.formatNearAmount(
+            fullStatsAcc.storage_staking_requested_coverage
+              ?.per_method_delayed_withdraw,
+          ),
+          delayedWithdrawFromValidator:
+            fullStatsAcc.storage_staking_requested_coverage
+              ?.per_method_delayed_withdraw_from_validator,
+          deposit: utils.format.formatNearAmount(
+            fullStatsAcc.storage_staking_requested_coverage?.per_method_deposit,
+          ),
+          depositOnValidator:
+            fullStatsAcc.storage_staking_requested_coverage
+              ?.per_method_deposit_on_validator,
+        },
       });
     } catch (e) {
       handleError(e);

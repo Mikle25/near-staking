@@ -49,6 +49,7 @@ const useContractMethods = () => {
       const attachedDeposit = utils.format.parseNearAmount(
         String(Number(props.value) + DEF_STORAGE_COST),
       );
+      // const attachedDepos = utils.format.parseNearAmount(props.attDepos);
 
       const options: ChangeFunctionCallOptions = {
         contractId: contractId,
@@ -82,7 +83,6 @@ const useContractMethods = () => {
             near_amount: value,
             validator_account_id: props.validatorId,
           };
-          options.attachedDeposit = value;
           break;
         case 'instant_withdraw':
           options.args = {
@@ -93,9 +93,6 @@ const useContractMethods = () => {
           options.args = {
             token_amount: value,
           };
-          options.attachedDeposit = utils.format.parseNearAmount(
-            props.attDepos,
-          );
           break;
         case 'take_delayed_withdrawal':
           // options.args = {
