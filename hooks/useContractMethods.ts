@@ -5,13 +5,13 @@ import {
   ChangeFunctionCallOptions,
   ViewFunctionCallOptions,
 } from 'near-api-js/lib/account';
-import { DEF_GAS, DEF_STORAGE_COST } from '../utils';
+import { DEF_GAS } from '../utils';
 
 type TFunctionCallProps = {
   methodName: SendMethods;
   value?: string;
   validatorId?: string;
-  attDepos?: string;
+  storagePrice?: number;
 };
 
 type SendMethods =
@@ -46,10 +46,9 @@ const useContractMethods = () => {
       const { walletConnection } = await initialNear();
 
       const value = utils.format.parseNearAmount(props.value);
-      const attachedDeposit = utils.format.parseNearAmount(
-        String(Number(props.value) + DEF_STORAGE_COST),
+      const calcValue = utils.format.parseNearAmount(
+        String(Number(props.value) - Number(props.storagePrice)),
       );
-      // const attachedDepos = utils.format.parseNearAmount(props.attDepos);
 
       const options: ChangeFunctionCallOptions = {
         contractId: contractId,
@@ -61,22 +60,20 @@ const useContractMethods = () => {
       switch (props.methodName) {
         // case 'deposit_2':
         //   options.args = {
-        //     near_amount: value,
+        //     near_amount: calcValue,
         //   };
-        //   options.attachedDeposit = attachedDeposit;
+        //   options.attachedDeposit = value;
         //   break;
         case 'deposit_1':
-          options.args = {
-            near_amount: value,
-          };
+          options.args = {};
           options.attachedDeposit = value;
           break;
         case 'deposit_on_validator':
           options.args = {
-            near_amount: value,
+            near_amount: calcValue,
             validator_account_id: props.validatorId,
           };
-          options.attachedDeposit = attachedDeposit;
+          options.attachedDeposit = value;
           break;
         case 'delayed_withdraw_from_validator':
           options.args = {

@@ -16,7 +16,7 @@ export type FormInfoProps = Component<
     symbol: string;
     amount: string;
     typeForm: string;
-    storagePrice?: string;
+    storagePrice?: number;
     isAccountRegistered?: boolean;
   }
 >;

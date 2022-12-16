@@ -9,10 +9,10 @@ const SelectCustom: CustomSelectProps = ({
   isChecked,
 }) => {
   const handleChange = (value: OptionValue) => {
-    const a = validators.find((e) => e.accountId === value);
+    const checkValidator = validators.find((e) => e.accountId === value);
 
-    if (a) {
-      setValidator(a);
+    if (checkValidator) {
+      setValidator(checkValidator);
     } else {
       setValidator({
         accountId: '',

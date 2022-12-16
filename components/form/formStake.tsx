@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Button } from '@lidofinance/lido-ui';
 import {
   FormWrapper,
@@ -22,6 +22,7 @@ import SelectCustom from './SelectCustom';
 import useSelector from '../../hooks/useSelector';
 import { useInvestments } from '../../providers/investments';
 import { ERRORS } from '../../utils';
+import { utils } from 'near-api-js';
 
 export const FormStake: FormProps = ({ typeForm }) => {
   const { functionCall } = useContractMethods();
@@ -35,6 +36,24 @@ export const FormStake: FormProps = ({ typeForm }) => {
   const { isCheckedInvestor, validator, setValidator, setCheckedInvestor } =
     useSelector();
 
+  const storagePrice = useMemo(() => {
+    const checkValidator =
+      statsAccStakeUnstake.storageStakingRequestedCoverage.depositOnValidator?.[1].find(
+        (e) => {
+          return e.includes(validator.accountId);
+        },
+      );
+    return checkValidator && isCheckedInvestor
+      ? Number(utils.format.formatNearAmount(checkValidator[1]) || '0') +
+          Number(statsAccStakeUnstake.storageStakingRequestedCoverage.deposit)
+      : Number(statsAccStakeUnstake.storageStakingRequestedCoverage.deposit);
+  }, [
+    isCheckedInvestor,
+    statsAccStakeUnstake.storageStakingRequestedCoverage.deposit,
+    statsAccStakeUnstake.storageStakingRequestedCoverage.depositOnValidator,
+    validator.accountId,
+  ]);
+
   const onSubmit = useCallback(
     async ({ amount }: FormikValues) => {
       const epoch = await checkEpochSynchronized(ERRORS.epochSynchronizedTrx);
@@ -46,10 +65,12 @@ export const FormStake: FormProps = ({ typeForm }) => {
             methodName: 'deposit_on_validator',
             value: amount,
             validatorId: validator.accountId,
+            storagePrice: storagePrice,
           })
         : await functionCall({ methodName: 'deposit_1', value: amount });
     },
     [
+      storagePrice,
       checkEpochSynchronized,
       isCheckedInvestor,
       functionCall,
@@ -135,7 +156,12 @@ export const FormStake: FormProps = ({ typeForm }) => {
           symbol={SymbolChain.EX_NEAR}
           isAccountRegistered={statsAccStakeUnstake?.isAccRegistered}
           storagePrice={
-            statsAccStakeUnstake?.storageStakingPrice.storageTokenAccount
+            storagePrice
+            // isCheckedInvestor
+            //   ? storagePrice
+            //   : Number(
+            //       statsAccStakeUnstake?.storageStakingRequestedCoverage.deposit,
+            //     )
           }
           typeForm={typeForm}
         />

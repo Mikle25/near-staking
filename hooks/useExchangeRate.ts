@@ -29,7 +29,7 @@ const UseExchangeRate = (typeForm: string): { isRate: number } => {
                   utils.format.formatNearAmount(fullInfo.total_token_supply),
                 );
 
-          setRate(isFinite(rate) ? rate : 1);
+          setRate(isFinite(rate) && rate > 0 ? rate : 1);
         }
       } catch (e) {
         handleError(e);
