@@ -65,9 +65,13 @@ export const FormStake: FormProps = ({ typeForm }) => {
             methodName: 'deposit_on_validator',
             value: amount,
             validatorId: validator.accountId,
-            storagePrice: storagePrice,
+            storagePrice,
           })
-        : await functionCall({ methodName: 'deposit_1', value: amount });
+        : await functionCall({
+            methodName: 'deposit_2',
+            value: amount,
+            storagePrice,
+          });
     },
     [
       storagePrice,
