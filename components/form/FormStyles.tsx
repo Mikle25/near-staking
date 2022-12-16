@@ -4,6 +4,7 @@ import {
   Select as SelectLd,
   Box,
   Input as StyleInput,
+  Modal as StyleModal,
 } from '@lidofinance/lido-ui';
 
 const FormWrapper = styled.div`
@@ -47,6 +48,12 @@ const Select = styled(SelectLd)`
 
 const Option = styled(OptionLd)`
   text-transform: capitalize;
+`;
+
+const Modal = styled(StyleModal)`
+  & div {
+    height: 100%;
+  }
 `;
 
 const ModalContent = styled.div<{
@@ -102,4 +109,5 @@ export {
   ModalRespStatus,
   FieldAmount,
   Input,
+  Modal,
 };

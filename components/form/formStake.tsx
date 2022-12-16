@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback } from 'react';
 import { Button } from '@lidofinance/lido-ui';
 import {
   FormWrapper,
@@ -22,7 +22,7 @@ import SelectCustom from './SelectCustom';
 import useSelector from '../../hooks/useSelector';
 import { useInvestments } from '../../providers/investments';
 import { ERRORS } from '../../utils';
-import { utils } from 'near-api-js';
+import useCalcStoragePrice from 'hooks/useCalcStoragePrice';
 
 export const FormStake: FormProps = ({ typeForm }) => {
   const { functionCall } = useContractMethods();
@@ -35,24 +35,15 @@ export const FormStake: FormProps = ({ typeForm }) => {
   const { allValidators } = useInvestments();
   const { isCheckedInvestor, validator, setValidator, setCheckedInvestor } =
     useSelector();
-
-  const storagePrice = useMemo(() => {
-    const checkValidator =
-      statsAccStakeUnstake.storageStakingRequestedCoverage.depositOnValidator?.[1].find(
-        (e) => {
-          return e.includes(validator.accountId);
-        },
-      );
-    return checkValidator && isCheckedInvestor
-      ? Number(utils.format.formatNearAmount(checkValidator[1]) || '0') +
-          Number(statsAccStakeUnstake.storageStakingRequestedCoverage.deposit)
-      : Number(statsAccStakeUnstake.storageStakingRequestedCoverage.deposit);
-  }, [
-    isCheckedInvestor,
-    statsAccStakeUnstake.storageStakingRequestedCoverage.deposit,
-    statsAccStakeUnstake.storageStakingRequestedCoverage.depositOnValidator,
-    validator.accountId,
-  ]);
+  const storagePrice = useCalcStoragePrice({
+    validatorsCoverage:
+      statsAccStakeUnstake.storageStakingRequestedCoverage
+        .depositOnValidator?.[1],
+    validator: validator.accountId,
+    isCheckedInvestor: isCheckedInvestor,
+    depositCoverage:
+      statsAccStakeUnstake.storageStakingRequestedCoverage.deposit,
+  });
 
   const onSubmit = useCallback(
     async ({ amount }: FormikValues) => {
@@ -68,7 +59,7 @@ export const FormStake: FormProps = ({ typeForm }) => {
             storagePrice,
           })
         : await functionCall({
-            methodName: 'deposit_2',
+            methodName: 'deposit',
             value: amount,
             storagePrice,
           });
@@ -159,22 +150,17 @@ export const FormStake: FormProps = ({ typeForm }) => {
           amount={values.amount}
           symbol={SymbolChain.EX_NEAR}
           isAccountRegistered={statsAccStakeUnstake?.isAccRegistered}
-          storagePrice={
-            storagePrice
-            // isCheckedInvestor
-            //   ? storagePrice
-            //   : Number(
-            //       statsAccStakeUnstake?.storageStakingRequestedCoverage.deposit,
-            //     )
-          }
+          storagePrice={storagePrice}
           typeForm={typeForm}
         />
 
         {!statsAccStakeUnstake?.isAccRegistered && (
           <InfoPanel>
-            Please note that up to 0.1 {SymbolChain.NEAR} will be charged on top
-            of your delegation for account creation. This amount will be
-            returned once you unstake your funds.
+            Please note that{' '}
+            {statsAccStakeUnstake.storageStakingPrice.storageTokenAccount}{' '}
+            {SymbolChain.NEAR} will be deducted from your initial delegation for
+            account creation. This amount will be returned once you completely
+            unstake your funds.
           </InfoPanel>
         )}
       </FormWrapper>

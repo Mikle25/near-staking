@@ -7,3 +7,4 @@ export * from './useContractMethods';
 export * from './useExplorerNear';
 export * from './useRequest';
 export * from './useSelector';
+export * from './useCalcStoragePrice';

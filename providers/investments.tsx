@@ -1,6 +1,7 @@
 import {
   createContext,
   FC,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -18,6 +19,7 @@ interface InitialState {
   allValidators: Validators[];
   totalInvestment: string;
   investmentValidators: Validators[];
+  statsInvestor: () => void;
 }
 
 const InvestmentsContext = createContext({} as InitialState);
@@ -29,33 +31,35 @@ const InvestmentsProvider: FC = ({ children }) => {
   const [investmentBalance, setInvestmentBalance] = useState<string[]>([]);
   const [totalInvestment, setTotalInvestment] = useState('0');
 
+  const statsInvestor = useCallback(async () => {
+    try {
+      const respValidators: IValidators[] = await functionView(
+        'get_validator_registry',
+      );
+
+      const respInvestment: IInvestorInvestment = await functionView(
+        'get_investor_investment',
+        accountId,
+      );
+
+      setInvestmentBalance(respInvestment?.distribution_registry ?? []);
+
+      setTotalInvestment(
+        utils.format.formatNearAmount(respInvestment?.staked_balance),
+      );
+
+      setValidators(respValidators ?? []);
+    } catch (e) {
+      handleError(e);
+    }
+  }, [accountId, functionView]);
+
   useEffect(() => {
-    (async () => {
-      if (accountId) {
-        try {
-          const respValidators: IValidators[] = await functionView(
-            'get_validator_registry',
-          );
-
-          const respInvestment: IInvestorInvestment = await functionView(
-            'get_investor_investment',
-            accountId,
-          );
-
-          setInvestmentBalance(respInvestment?.distribution_registry ?? []);
-
-          setTotalInvestment(
-            utils.format.formatNearAmount(respInvestment?.staked_balance),
-          );
-
-          setValidators(respValidators ?? []);
-        } catch (e) {
-          handleError(e);
-        }
-      }
-    })();
+    if (accountId) {
+      statsInvestor();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accountId]);
+  }, [accountId, statsInvestor]);
 
   const allValidators = useMemo(() => {
     if (!validators.length) return [];
@@ -80,8 +84,9 @@ const InvestmentsProvider: FC = ({ children }) => {
       allValidators,
       totalInvestment,
       investmentValidators,
+      statsInvestor,
     };
-  }, [allValidators, totalInvestment, investmentValidators]);
+  }, [allValidators, totalInvestment, investmentValidators, statsInvestor]);
 
   return (
     <InvestmentsContext.Provider value={state}>

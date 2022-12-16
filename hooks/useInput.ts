@@ -35,7 +35,7 @@ export const useInput = (props: UseInputProps): FormikValues => {
         'Amount must not be equal zero',
         (amount) => !!Number(amount),
       )
-      .min(0.0001, `Amount should be 0.0001`)
+      .min(0.01, `Amount should be 0.01`)
       .test('fund', `Amount shouldn't be more than fund: ${fund}`, (amount) => {
         if (!fund) return true;
         return Number(amount) <= Number(fund);

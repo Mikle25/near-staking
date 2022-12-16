@@ -4,7 +4,7 @@ import {
   Error,
   Link,
   Loader,
-  Modal,
+  // Modal,
   Success,
   Text,
 } from '@lidofinance/lido-ui';
@@ -13,6 +13,7 @@ import {
   ModalContent,
   ModalContentBlock,
   ModalRespStatus,
+  Modal,
 } from './FormStyles';
 import { formatDecimals } from '../../utils/helpers';
 import TokenIcon from '../tokenIcon';
@@ -22,6 +23,7 @@ import useExplorerNear from '../../hooks/useExplorerNear';
 import { useAccount } from '../../providers/account';
 import { FinalExecutionOutcome } from 'near-api-js/lib/providers';
 import { ERRORS } from 'utils';
+import { useInvestments } from 'providers/investments';
 
 type TUnstakeProps = {
   title: string;
@@ -46,6 +48,7 @@ const UnstakeModal: FC<TUnstakeProps> = ({
   const [isLoading, setLoading] = useState(false);
   const { generateLink } = useExplorerNear();
   const { accStats, checkEpochSynchronized } = useAccount();
+  const { statsInvestor } = useInvestments();
 
   const handleClose = () => {
     setOpen(false);
@@ -101,6 +104,7 @@ const UnstakeModal: FC<TUnstakeProps> = ({
     } finally {
       setLoading(false);
       accStats();
+      statsInvestor();
     }
   };
 

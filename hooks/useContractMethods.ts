@@ -15,8 +15,7 @@ type TFunctionCallProps = {
 };
 
 type SendMethods =
-  // | 'deposit_1'
-  | 'deposit_2'
+  | 'deposit'
   | 'deposit_on_validator'
   | 'instant_withdraw'
   | 'delayed_withdraw'
@@ -49,6 +48,9 @@ const useContractMethods = () => {
       const calcValue = utils.format.parseNearAmount(
         String(Number(props.value) - Number(props.storagePrice)),
       );
+      const storagePrice = utils.format.parseNearAmount(
+        String(props.storagePrice),
+      );
 
       const options: ChangeFunctionCallOptions = {
         contractId: contractId,
@@ -58,15 +60,12 @@ const useContractMethods = () => {
       };
 
       switch (props.methodName) {
-        case 'deposit_2':
+        case 'deposit':
           options.args = {
             near_amount: calcValue,
           };
           options.attachedDeposit = value;
           break;
-        // case 'deposit_1':
-        //   options.attachedDeposit = value;
-        //   break;
         case 'deposit_on_validator':
           options.args = {
             near_amount: calcValue,
@@ -79,7 +78,7 @@ const useContractMethods = () => {
             near_amount: value,
             validator_account_id: props.validatorId,
           };
-          options.attachedDeposit = value;
+          options.attachedDeposit = storagePrice;
           break;
         case 'instant_withdraw':
           options.args = {
@@ -90,7 +89,7 @@ const useContractMethods = () => {
           options.args = {
             token_amount: value,
           };
-          options.attachedDeposit = value;
+          options.attachedDeposit = storagePrice;
           break;
         case 'take_delayed_withdrawal':
           // options.args = {

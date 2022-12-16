@@ -6,7 +6,6 @@ import {
   InfoPanel,
   Input,
   InputWrapper,
-  ModalContentBlock,
 } from './FormStyles';
 import type { FormProps } from './types';
 import MaxButton from '../maxButton';
@@ -27,6 +26,7 @@ import { useInvestments } from '../../providers/investments';
 // import { ERRORS } from '../../utils';
 import UnstakeModal from './unstakeModal';
 import { Button, Text } from '@lidofinance/lido-ui';
+import useCalcStoragePrice from 'hooks/useCalcStoragePrice';
 
 export const TYPE_UNSTAKE = {
   instant: 'instant',
@@ -40,39 +40,16 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
   const { validator, setValidator, isCheckedInvestor, setCheckedInvestor } =
     useSelector();
   const { investmentValidators } = useInvestments();
-
   const [isOpen, setOpen] = useState(false);
-
-  // const submit = useCallback(
-  //   async ({ amount }: FormikValues) => {
-  //     const checkEpoch = await checkEpochSynchronized(
-  //       ERRORS.epochSynchronizedTrx,
-  //     );
-  //     if (typeUnstake === TYPE_UNSTAKE.instant || !checkEpoch) return;
-  //
-  //     switch (typeUnstake) {
-  //       case TYPE_UNSTAKE.delayed:
-  //         return isCheckedInvestor
-  //           ? await functionCall({
-  //               methodName: 'delayed_withdraw_from_validator',
-  //               value: amount,
-  //               validatorId: validator.accountId,
-  //             })
-  //           : await functionCall({
-  //               methodName: 'delayed_withdraw',
-  //               value: amount,
-  //             });
-  //       case TYPE_UNSTAKE.instant:
-  //         return await functionCall({
-  //           methodName: 'instant_withdraw',
-  //           value: amount,
-  //         });
-  //       default:
-  //     }
-  //   },
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  //   [functionCall, typeUnstake, validator],
-  // );
+  const storagePrice = useCalcStoragePrice({
+    validator: validator.accountId,
+    validatorsCoverage:
+      statsAccStakeUnstake.storageStakingRequestedCoverage
+        .delayedWithdrawFromValidator?.[1],
+    isCheckedInvestor,
+    depositCoverage:
+      statsAccStakeUnstake.storageStakingRequestedCoverage.deposit,
+  });
 
   const handleRequest = useCallback(
     async (amount: string) => {
@@ -83,10 +60,12 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
                 methodName: 'delayed_withdraw_from_validator',
                 value: amount,
                 validatorId: validator.accountId,
+                storagePrice,
               })
             : functionCall({
                 methodName: 'delayed_withdraw',
                 value: amount,
+                storagePrice,
               });
         case TYPE_UNSTAKE.instant:
           return functionCall({
@@ -96,18 +75,23 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
         default:
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [functionCall, typeUnstake, validator],
+    [
+      typeUnstake,
+      isCheckedInvestor,
+      functionCall,
+      validator.accountId,
+      storagePrice,
+    ],
   );
 
   const balance = () => {
     if (typeUnstake === TYPE_UNSTAKE.delayed) {
       return isCheckedInvestor
         ? validator.balance
-        : statsAccStakeUnstake.balanceStaked.totalToken;
+        : statsAccStakeUnstake.balanceStaked.staked;
     }
 
-    return statsAccStakeUnstake.balanceStaked.totalToken;
+    return statsAccStakeUnstake.balanceStaked.staked;
   };
 
   const generalFund = () => {
@@ -226,13 +210,22 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
                   submit={handleRequest}
                   handleReset={handleReset}
                   info={
-                    typeUnstake === TYPE_UNSTAKE.instant && (
-                      <ModalContentBlock>
+                    typeUnstake === TYPE_UNSTAKE.instant ? (
+                      <>
                         <Text size="sm">Fee: 0,3%</Text>
                         <Text size="sm">
                           The funds will be unlocked right away.
                         </Text>
-                      </ModalContentBlock>
+                      </>
+                    ) : (
+                      <>
+                        <Text size="sm">
+                          Your funds will be available in 8 epochs. Please note
+                          that If you request an additional undelegation during
+                          the unstaking period, your funds will be locked for
+                          additional 8 epochs.
+                        </Text>
+                      </>
                     )
                   }
                 />

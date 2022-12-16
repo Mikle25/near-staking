@@ -196,7 +196,7 @@ const AccountProvider: FC = ({ children }) => {
       );
 
       // const hash = window.location.search.match(/transactionHashes=\w+/)?.[0];
-      // console.log(hash?.replace('transactionHashes=', ''));
+      // hash?.replace('transactionHashes=', '');
 
       const availableNearBalance = availableBalance({
         total: respBalance.total,
