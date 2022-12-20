@@ -23,6 +23,7 @@ import useSelector from '../../hooks/useSelector';
 import { useInvestments } from '../../providers/investments';
 import { ERRORS } from '../../utils';
 import useCalcStoragePrice from 'hooks/useCalcStoragePrice';
+import * as yup from 'yup';
 
 export const FormStake: FormProps = ({ typeForm }) => {
   const { functionCall } = useContractMethods();
@@ -41,8 +42,7 @@ export const FormStake: FormProps = ({ typeForm }) => {
         .depositOnValidator?.[1],
     validator: validator.accountId,
     isCheckedInvestor: isCheckedInvestor,
-    depositCoverage:
-      statsAccStakeUnstake.storageStakingRequestedCoverage.deposit,
+    covarage: statsAccStakeUnstake.storageStakingRequestedCoverage.deposit,
   });
 
   const onSubmit = useCallback(
@@ -74,17 +74,37 @@ export const FormStake: FormProps = ({ typeForm }) => {
   );
 
   const balance = () => {
-    if (Number(balanceNear) <= 0) return 0;
+    if (Number(balanceNear) <= 0) return '0';
 
-    return Number(balanceNear);
+    return balanceNear;
   };
+
+  const schema = yup.object().shape({
+    amount: yup
+      .number()
+      .test('walletConnected', 'Please connect your wallet', () => connected)
+      .test('checkedValidator', 'Please select a validator', () =>
+        isCheckedInvestor ? !!validator.accountId : true,
+      )
+      .required('Amount is required')
+      .typeError('Amount must be a number')
+      .test(
+        'notNegative',
+        'Amount must not be negative',
+        (amount) => Number(amount) >= 0,
+      )
+      .test(
+        'isZero',
+        'Amount must not be equal zero',
+        (amount) => !!Number(amount),
+      )
+      .min(1, 'Min 1')
+      .max(Number(balance()), `Amount must not exceed: ${balance()}`),
+  });
 
   const { values, errors, handleChange, handleSubmit, setValues, isValid } =
     useInput({
-      balance: balance(),
-      checked: !isCheckedInvestor,
-      validator: validator.accountId,
-      walletConnected: connected,
+      schema,
       onSubmit: onSubmit,
       initialValues: {
         amount: '',
@@ -93,7 +113,7 @@ export const FormStake: FormProps = ({ typeForm }) => {
 
   const onMax = () => {
     setValues({
-      amount: String(balance()),
+      amount: balance(),
     });
   };
 

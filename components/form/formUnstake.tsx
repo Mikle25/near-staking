@@ -27,6 +27,7 @@ import { useInvestments } from '../../providers/investments';
 import UnstakeModal from './unstakeModal';
 import { Button, Text } from '@lidofinance/lido-ui';
 import useCalcStoragePrice from 'hooks/useCalcStoragePrice';
+import * as yup from 'yup';
 
 export const TYPE_UNSTAKE = {
   instant: 'instant',
@@ -47,8 +48,8 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
       statsAccStakeUnstake.storageStakingRequestedCoverage
         .delayedWithdrawFromValidator?.[1],
     isCheckedInvestor,
-    depositCoverage:
-      statsAccStakeUnstake.storageStakingRequestedCoverage.deposit,
+    covarage:
+      statsAccStakeUnstake.storageStakingRequestedCoverage.delayedWithdraw,
   });
 
   const handleRequest = useCallback(
@@ -103,6 +104,36 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
     return statsAccStakeUnstake.managementFund.unstakedBalance;
   };
 
+  const schema = yup.object().shape({
+    amount: yup
+      .number()
+      .test('walletConnected', 'Please connect your wallet', () => connected)
+      .test('checkedValidator', 'Please select a validator', () =>
+        isCheckedInvestor ? !!validator.accountId : true,
+      )
+      .required('Amount is required')
+      .typeError('Amount must be a number')
+      .test(
+        'notNegative',
+        'Amount must not be negative',
+        (amount) => Number(amount) >= 0,
+      )
+      .test(
+        'isZero',
+        'Amount must not be equal zero',
+        (amount) => !!Number(amount),
+      )
+      .max(Number(balance()), `Amount must not exceed: ${balance()}`)
+      .test(
+        'fund',
+        `Amount shouldn't be more than fund: ${generalFund()}`,
+        (amount) => {
+          if (!generalFund()) return true;
+          return Number(amount) <= Number(generalFund());
+        },
+      ),
+  });
+
   const {
     values,
     errors,
@@ -112,11 +143,7 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
     handleReset,
     isValid,
   } = useInput({
-    balance: balance(),
-    fund: generalFund(),
-    checked: !isCheckedInvestor,
-    validator: validator.accountId,
-    walletConnected: connected,
+    schema,
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onSubmit: () => {},
     initialValues: {

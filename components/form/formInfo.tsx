@@ -12,9 +12,6 @@ const FormInfo: FormInfoProps = (props) => {
   const exchange = useMemo(() => {
     switch (typeForm) {
       case 'stake':
-        // if (!isAccountRegistered) {
-        //   return +amount * isRate - Number(storagePrice);
-        // }
         return +amount * isRate - storagePrice;
       case 'unstake':
         return +amount * isRate;
@@ -26,15 +23,19 @@ const FormInfo: FormInfoProps = (props) => {
   return (
     <DataTable>
       <DataTableRow title="You will receive">
-        = {formatDecimals(exchange) || '0.0'} {symbol}
+        {`= ${formatDecimals(exchange) || '0.0'} ${symbol}`}
       </DataTableRow>
       {typeForm === 'stake' ? (
         <DataTableRow title="Exchange rate">
-          1 {SymbolChain.NEAR} = {formatDecimals(isRate)} {SymbolChain.EX_NEAR}
+          {`1 ${SymbolChain.NEAR} = ${formatDecimals(isRate)} ${
+            SymbolChain.EX_NEAR
+          }`}
         </DataTableRow>
       ) : (
         <DataTableRow title="Exchange rate">
-          1 {SymbolChain.EX_NEAR} = {formatDecimals(isRate)} {SymbolChain.NEAR}
+          {`1 ${SymbolChain.EX_NEAR} = ${formatDecimals(isRate)} ${
+            SymbolChain.NEAR
+          }`}
         </DataTableRow>
       )}
 

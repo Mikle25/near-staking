@@ -4,14 +4,15 @@ import { useMemo } from 'react';
 interface ICalcStoragePriceProps {
   validatorsCoverage: string[] | undefined;
   validator: string;
-  depositCoverage: string;
+  covarage: string;
   isCheckedInvestor: boolean;
+  typeForm?: string;
 }
 
 const useCalcStoragePrice = ({
   validator,
   validatorsCoverage,
-  depositCoverage,
+  covarage,
   isCheckedInvestor,
 }: ICalcStoragePriceProps): number => {
   const storagePrice = useMemo(() => {
@@ -22,12 +23,12 @@ const useCalcStoragePrice = ({
 
       return checkValidator && isCheckedInvestor
         ? Number(utils.format.formatNearAmount(checkValidator[1]) || '0') +
-            Number(depositCoverage)
-        : Number(depositCoverage);
+            Number(covarage)
+        : Number(covarage);
     }
 
-    return Number(depositCoverage);
-  }, [depositCoverage, isCheckedInvestor, validator, validatorsCoverage]);
+    return Number(covarage);
+  }, [covarage, isCheckedInvestor, validator, validatorsCoverage]);
 
   return storagePrice;
 };

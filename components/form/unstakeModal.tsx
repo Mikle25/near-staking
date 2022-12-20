@@ -124,8 +124,6 @@ const UnstakeModal: FC<TUnstakeProps> = ({
               <TokenIcon icon={iconNear} />
             </FieldAmount>
 
-            <Text size="sm">Slippage: 1%</Text>
-
             <Button onClick={sendInstantUnstake}>Confirm</Button>
           </ModalContent>
         ) : (
