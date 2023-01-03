@@ -4,9 +4,23 @@ import { IFullStats } from '../types/methodsContract';
 import { handleError } from 'utils';
 import { utils } from 'near-api-js';
 
-const UseExchangeRate = (typeForm: string): { isRate: number } => {
+interface AccStorageInfo {
+  accStoragePrice: string;
+  instantPercent: number;
+}
+
+interface IExchangeRate {
+  isRate: number;
+  accStorageInfo: AccStorageInfo;
+}
+
+const UseExchangeRate = (typeForm: string): IExchangeRate => {
   const { functionView } = useContractMethods();
   const [isRate, setRate] = useState(1);
+  const [accStorageInfo, setAccStorageInfo] = useState<AccStorageInfo>({
+    accStoragePrice: '0',
+    instantPercent: 0,
+  });
 
   useEffect(() => {
     (async () => {
@@ -30,6 +44,14 @@ const UseExchangeRate = (typeForm: string): { isRate: number } => {
                 );
 
           setRate(isFinite(rate) && rate > 0 ? rate : 1);
+          setAccStorageInfo({
+            accStoragePrice: utils.format.formatNearAmount(
+              fullInfo.storage_staking_price.per_fungible_token_account,
+            ),
+            instantPercent:
+              fullInfo.fee_registry_light.instant_withdraw_fee.numerator /
+              fullInfo.fee_registry_light.instant_withdraw_fee.denominator,
+          });
         }
       } catch (e) {
         handleError(e);
@@ -39,6 +61,7 @@ const UseExchangeRate = (typeForm: string): { isRate: number } => {
 
   return {
     isRate,
+    accStorageInfo,
   };
 };
 

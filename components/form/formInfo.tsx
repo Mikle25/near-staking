@@ -15,18 +15,8 @@ const FormInfo: FormInfoProps = (props) => {
     children,
     typeUnstake,
     balance,
-    accStoragePrice,
   } = props;
-  const { isRate } = useExchangeRate(typeForm);
-  // const { functionView } = useContractMethods();
-
-  // useEffect(() => {
-  //   (async () => {
-  //     const fullInfo: IFullStats = await functionView('get_full');
-  //
-  //     console.log(fullInfo);
-  //   })();
-  // }, []);
+  const { isRate, accStorageInfo } = useExchangeRate(typeForm);
 
   const exchange = useMemo(() => {
     switch (typeForm) {
@@ -36,19 +26,20 @@ const FormInfo: FormInfoProps = (props) => {
         if (typeUnstake === TYPE_UNSTAKE.instant) {
           return +amount === Number(balance)
             ? +amount * isRate +
-                Number(accStoragePrice) -
-                +amount * isRate * 0.003
-            : +amount * isRate - +amount * isRate * 0.003;
+                Number(accStorageInfo.accStoragePrice) -
+                +amount * isRate * accStorageInfo.instantPercent
+            : +amount * isRate -
+                +amount * isRate * accStorageInfo.instantPercent;
         } else {
           return +amount === Number(balance)
-            ? +amount * isRate + Number(accStoragePrice)
+            ? +amount * isRate + Number(accStorageInfo.accStoragePrice)
             : +amount * isRate;
         }
       default:
         return 0;
     }
   }, [
-    accStoragePrice,
+    accStorageInfo,
     amount,
     balance,
     isRate,

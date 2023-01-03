@@ -157,7 +157,9 @@ const Wallet: WalletComponent = (props) => {
                     symbol={SymbolChain.NEAR}
                   />
 
-                  <Text size="xxs">{time}</Text>
+                  <Text style={{ color: '#fff' }} size="xxs">
+                    {time}
+                  </Text>
                 </>
               }
             />

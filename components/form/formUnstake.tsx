@@ -204,9 +204,6 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
           typeForm={typeForm}
           typeUnstake={typeUnstake}
           balance={balance()}
-          accStoragePrice={
-            statsAccStakeUnstake.storageStakingPrice.storageTokenAccount
-          }
         />
         {/*{typeUnstake === TYPE_UNSTAKE.instant && connected && (*/}
         {/*  <DataTableRow title="Instant unstake fee">0.3%</DataTableRow>*/}
