@@ -7,6 +7,7 @@ import { CustomAppProps } from 'types';
 import { STORAGE_THEME_AUTO_KEY, STORAGE_THEME_MANUAL_KEY } from 'config';
 import cookie from 'cookie';
 import { Toastr } from 'components/toasts/toastContainer';
+import TrxModal from 'components/trxModal';
 
 const App = (props: AppProps): JSX.Element => {
   const { Component, pageProps } = props;
@@ -25,6 +26,8 @@ const AppWrapper = (props: CustomAppProps): JSX.Element => {
       cookiesAutoThemeScheme={rest.pageProps.cookiesAutoThemeScheme}
       cookiesManualThemeScheme={rest.pageProps.cookiesManualThemeScheme}
     >
+      <TrxModal />
+
       <Toastr
         position="top-right"
         autoClose={5000}

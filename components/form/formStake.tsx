@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { Button } from '@lidofinance/lido-ui';
+import { Button, DataTableRow } from '@lidofinance/lido-ui';
 import {
   FormWrapper,
   Header,
@@ -79,31 +79,17 @@ export const FormStake: FormProps = ({ typeForm }) => {
     return balanceNear;
   };
 
-  const schema = yup.object().shape({
-    amount: yup
-      .number()
-      .test('walletConnected', 'Please connect your wallet', () => connected)
-      .test('checkedValidator', 'Please select a validator', () =>
-        isCheckedInvestor ? !!validator.accountId : true,
-      )
-      .required('Amount is required')
-      .typeError('Amount must be a number')
-      .test(
-        'notNegative',
-        'Amount must not be negative',
-        (amount) => Number(amount) >= 0,
-      )
-      .test(
-        'isZero',
-        'Amount must not be equal zero',
-        (amount) => !!Number(amount),
-      )
-      .min(1, 'Min 1')
-      .max(Number(balance()), `Amount must not exceed: ${balance()}`),
-  });
+  const schema = yup
+    .number()
+    .typeError('Amount must be a number')
+    .min(1, 'Amount must be greater than or equal 1 NEAR');
 
   const { values, errors, handleChange, handleSubmit, setValues, isValid } =
     useInput({
+      validator: validator.accountId,
+      balance: balance(),
+      walletConnected: connected,
+      checked: isCheckedInvestor,
       schema,
       onSubmit: onSubmit,
       initialValues: {
@@ -172,9 +158,11 @@ export const FormStake: FormProps = ({ typeForm }) => {
           isAccountRegistered={statsAccStakeUnstake?.isAccRegistered}
           storagePrice={storagePrice}
           typeForm={typeForm}
-        />
+        >
+          <DataTableRow title="Staking rewards fee">10%</DataTableRow>
+        </FormInfo>
 
-        {!statsAccStakeUnstake?.isAccRegistered && (
+        {!statsAccStakeUnstake?.isAccRegistered && connected && (
           <InfoPanel>
             Please note that{' '}
             {statsAccStakeUnstake.storageStakingPrice.storageTokenAccount}{' '}

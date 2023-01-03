@@ -18,6 +18,9 @@ export type FormInfoProps = Component<
     typeForm: string;
     storagePrice?: number;
     isAccountRegistered?: boolean;
+    typeUnstake?: string;
+    balance?: string;
+    accStoragePrice?: string;
   }
 >;
 

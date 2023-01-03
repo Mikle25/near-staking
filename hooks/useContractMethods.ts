@@ -86,6 +86,7 @@ const useContractMethods = () => {
           options.args = {
             token_amount: value,
           };
+          options.attachedDeposit = '1';
           break;
         case 'delayed_withdraw':
           options.args = {
@@ -94,6 +95,7 @@ const useContractMethods = () => {
           options.attachedDeposit = delayStoragePrice;
           break;
         case 'take_delayed_withdrawal':
+          options.attachedDeposit = '1';
           // options.args = {
           //   delayed_withdrawal_account_id: value,
           // };

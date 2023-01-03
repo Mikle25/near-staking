@@ -1,4 +1,3 @@
-// import { Button } from '@lidofinance/lido-ui';
 import React, { useCallback, useState } from 'react';
 import {
   FormWrapper,
@@ -18,16 +17,14 @@ import { SymbolChain } from '../../config/symbolChain';
 import FormInfo from './formInfo';
 import Switch from '../switch';
 import { useAccount } from '../../providers/account';
-// import { FormikValues } from 'formik';
 import SelectCustom from './SelectCustom';
 import useSelector from '../../hooks/useSelector';
 import { useInvestments } from '../../providers/investments';
-// import InstantUnstakeModal from './instantUnstakeModal';
-// import { ERRORS } from '../../utils';
-import UnstakeModal from './unstakeModal';
-import { Button, Text } from '@lidofinance/lido-ui';
+import { Button } from '@lidofinance/lido-ui';
 import useCalcStoragePrice from 'hooks/useCalcStoragePrice';
 import * as yup from 'yup';
+import { FormikValues } from 'formik';
+import { ERRORS } from 'utils';
 
 export const TYPE_UNSTAKE = {
   instant: 'instant',
@@ -37,11 +34,11 @@ export const TYPE_UNSTAKE = {
 export const FormUnstake: FormProps = ({ typeForm }) => {
   const { functionCall } = useContractMethods();
   const [typeUnstake, setTypeUnstake] = useState(TYPE_UNSTAKE.instant);
-  const { connected, statsAccStakeUnstake } = useAccount();
+  const { connected, statsAccStakeUnstake, checkEpochSynchronized } =
+    useAccount();
   const { validator, setValidator, isCheckedInvestor, setCheckedInvestor } =
     useSelector();
   const { investmentValidators } = useInvestments();
-  const [isOpen, setOpen] = useState(false);
   const storagePrice = useCalcStoragePrice({
     validator: validator.accountId,
     validatorsCoverage:
@@ -52,24 +49,28 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
       statsAccStakeUnstake.storageStakingRequestedCoverage.delayedWithdraw,
   });
 
-  const handleRequest = useCallback(
-    async (amount: string) => {
+  const submit = useCallback(
+    async ({ amount }: FormikValues) => {
+      const epoch = await checkEpochSynchronized(ERRORS.epochSynchronizedTrx);
+
+      if (!epoch) return;
+
       switch (typeUnstake) {
         case TYPE_UNSTAKE.delayed:
           return isCheckedInvestor
-            ? functionCall({
+            ? await functionCall({
                 methodName: 'delayed_withdraw_from_validator',
                 value: amount,
                 validatorId: validator.accountId,
                 storagePrice,
               })
-            : functionCall({
+            : await functionCall({
                 methodName: 'delayed_withdraw',
                 value: amount,
                 storagePrice,
               });
         case TYPE_UNSTAKE.instant:
-          return functionCall({
+          return await functionCall({
             methodName: 'instant_withdraw',
             value: amount,
           });
@@ -77,11 +78,12 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
       }
     },
     [
-      typeUnstake,
-      isCheckedInvestor,
+      checkEpochSynchronized,
       functionCall,
-      validator.accountId,
+      isCheckedInvestor,
       storagePrice,
+      typeUnstake,
+      validator.accountId,
     ],
   );
 
@@ -104,52 +106,30 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
     return statsAccStakeUnstake.managementFund.unstakedBalance;
   };
 
-  const schema = yup.object().shape({
-    amount: yup
-      .number()
-      .test('walletConnected', 'Please connect your wallet', () => connected)
-      .test('checkedValidator', 'Please select a validator', () =>
-        isCheckedInvestor ? !!validator.accountId : true,
-      )
-      .required('Amount is required')
-      .typeError('Amount must be a number')
-      .test(
-        'notNegative',
-        'Amount must not be negative',
-        (amount) => Number(amount) >= 0,
-      )
-      .test(
-        'isZero',
-        'Amount must not be equal zero',
-        (amount) => !!Number(amount),
-      )
-      .max(Number(balance()), `Amount must not exceed: ${balance()}`)
-      .test(
-        'fund',
-        `Amount shouldn't be more than fund: ${generalFund()}`,
-        (amount) => {
-          if (!generalFund()) return true;
-          return Number(amount) <= Number(generalFund());
-        },
-      ),
-  });
+  const schema = yup
+    .number()
+    .typeError('Amount must be a number')
+    .test(
+      'fund',
+      `Amount must not exceed available unstake balance: ${generalFund()}`,
+      (amount) => {
+        if (!generalFund()) return true;
+        return Number(amount) <= Number(generalFund());
+      },
+    );
 
-  const {
-    values,
-    errors,
-    handleChange,
-    // handleSubmit,
-    setValues,
-    handleReset,
-    isValid,
-  } = useInput({
-    schema,
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    onSubmit: () => {},
-    initialValues: {
-      amount: '',
-    },
-  });
+  const { values, errors, handleChange, handleSubmit, setValues, isValid } =
+    useInput({
+      schema,
+      validator: validator.accountId,
+      balance: balance(),
+      checked: isCheckedInvestor,
+      walletConnected: connected,
+      onSubmit: submit,
+      initialValues: {
+        amount: '',
+      },
+    });
 
   const onMax = () => {
     setValues({
@@ -173,7 +153,12 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
       )}
 
       <FormWrapper>
-        <form onSubmit={(e) => e.preventDefault()}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSubmit();
+          }}
+        >
           {statsAccStakeUnstake?.isInvestor &&
             typeUnstake === TYPE_UNSTAKE.delayed &&
             !!investmentValidators.length && (
@@ -201,63 +186,13 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
           </InputWrapper>
 
           {connected ? (
-            // typeUnstake === TYPE_UNSTAKE.instant &&
-            // isValid &&
-            // !!values.amount ? (
-            //   <InstantUnstakeModal
-            //     amount={values.amount}
-            //     handleReset={handleReset}
-            //   />
-            // ) : (
-            //   <Button fullwidth type="submit">
-            //     Submit
-            //   </Button>
-            // )
-            <>
-              <Button
-                onClick={() => {
-                  if (!isValid || !values.amount) return;
-                  setOpen(true);
-                }}
-                disabled={!isValid || !values.amount}
-                fullwidth
-              >
-                Submit
-              </Button>
-              {isValid && !!values.amount && (
-                <UnstakeModal
-                  title={
-                    typeUnstake === TYPE_UNSTAKE.instant
-                      ? 'Instant Unstake'
-                      : 'Delayed Unstake'
-                  }
-                  amount={values.amount}
-                  open={isOpen}
-                  setOpen={setOpen}
-                  submit={handleRequest}
-                  handleReset={handleReset}
-                  info={
-                    typeUnstake === TYPE_UNSTAKE.instant ? (
-                      <>
-                        <Text size="sm">Fee: 0,3%</Text>
-                        <Text size="sm">
-                          The funds will be unlocked right away.
-                        </Text>
-                      </>
-                    ) : (
-                      <>
-                        <Text size="sm">
-                          Your funds will be available in 8 epochs. Please note
-                          that If you request an additional undelegation during
-                          the unstaking period, your funds will be locked for
-                          additional 8 epochs.
-                        </Text>
-                      </>
-                    )
-                  }
-                />
-              )}
-            </>
+            <Button
+              type="submit"
+              fullwidth
+              disabled={!isValid || !values.amount}
+            >
+              Submit
+            </Button>
           ) : (
             <WalletConnect fullwidth />
           )}
@@ -267,9 +202,17 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
           symbol={SymbolChain.NEAR}
           amount={values.amount}
           typeForm={typeForm}
+          typeUnstake={typeUnstake}
+          balance={balance()}
+          accStoragePrice={
+            statsAccStakeUnstake.storageStakingPrice.storageTokenAccount
+          }
         />
+        {/*{typeUnstake === TYPE_UNSTAKE.instant && connected && (*/}
+        {/*  <DataTableRow title="Instant unstake fee">0.3%</DataTableRow>*/}
+        {/*)}*/}
 
-        {typeUnstake === TYPE_UNSTAKE.delayed && (
+        {typeUnstake === TYPE_UNSTAKE.delayed && connected && (
           <InfoPanel>
             Your stake will take &#8776;4 days (8 epochs) to completely
             deactivate upon Unstaking.

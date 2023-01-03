@@ -1,24 +1,61 @@
 import { DataTable, DataTableRow } from '@lidofinance/lido-ui';
 import { SymbolChain } from '../../config/symbolChain';
 import type { FormInfoProps } from './types';
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 import useExchangeRate from '../../hooks/useExchangeRate';
 import { formatDecimals } from 'utils/helpers';
+import { TYPE_UNSTAKE } from './formUnstake';
 
 const FormInfo: FormInfoProps = (props) => {
-  const { amount, symbol, typeForm, storagePrice = 0 } = props;
+  const {
+    amount,
+    symbol,
+    typeForm,
+    storagePrice = 0,
+    children,
+    typeUnstake,
+    balance,
+    accStoragePrice,
+  } = props;
   const { isRate } = useExchangeRate(typeForm);
+  // const { functionView } = useContractMethods();
+
+  // useEffect(() => {
+  //   (async () => {
+  //     const fullInfo: IFullStats = await functionView('get_full');
+  //
+  //     console.log(fullInfo);
+  //   })();
+  // }, []);
 
   const exchange = useMemo(() => {
     switch (typeForm) {
       case 'stake':
         return +amount * isRate - storagePrice;
       case 'unstake':
-        return +amount * isRate;
+        if (typeUnstake === TYPE_UNSTAKE.instant) {
+          return +amount === Number(balance)
+            ? +amount * isRate +
+                Number(accStoragePrice) -
+                +amount * isRate * 0.003
+            : +amount * isRate - +amount * isRate * 0.003;
+        } else {
+          return +amount === Number(balance)
+            ? +amount * isRate + Number(accStoragePrice)
+            : +amount * isRate;
+        }
       default:
         return 0;
     }
-  }, [amount, isRate, storagePrice, typeForm]);
+  }, [
+    accStoragePrice,
+    amount,
+    balance,
+    isRate,
+    storagePrice,
+    typeForm,
+    typeUnstake,
+  ]);
 
   return (
     <DataTable>
@@ -39,10 +76,11 @@ const FormInfo: FormInfoProps = (props) => {
         </DataTableRow>
       )}
 
-      {/*<DataTableRow title="Transaction cost">*/}
-      {/*  &#8776; 0.005 Near*/}
-      {/*</DataTableRow>*/}
-      <DataTableRow title="Staking rewards fee">10%</DataTableRow>
+      {typeUnstake === TYPE_UNSTAKE.instant && (
+        <DataTableRow title="Instant unstake fee">0.3%</DataTableRow>
+      )}
+
+      {children}
     </DataTable>
   );
 };
