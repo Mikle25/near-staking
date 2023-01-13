@@ -87,14 +87,15 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
     ],
   );
 
+  // change send NEAR on stNEAR
   const balance = () => {
     if (typeUnstake === TYPE_UNSTAKE.delayed) {
       return isCheckedInvestor
         ? validator.balance
-        : statsAccStakeUnstake.balanceStaked.staked;
+        : statsAccStakeUnstake.balanceStaked.stakedToken;
     }
 
-    return statsAccStakeUnstake.balanceStaked.staked;
+    return statsAccStakeUnstake.balanceStaked.stakedToken;
   };
 
   const generalFund = () => {
@@ -107,8 +108,7 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
   };
 
   const schema = yup
-    .number()
-    .typeError('Amount must be a number')
+    .string()
     .test(
       'fund',
       `Amount must not exceed available unstake balance: ${generalFund()}`,
@@ -204,10 +204,8 @@ export const FormUnstake: FormProps = ({ typeForm }) => {
           typeForm={typeForm}
           typeUnstake={typeUnstake}
           balance={balance()}
+          isInvestor={isCheckedInvestor}
         />
-        {/*{typeUnstake === TYPE_UNSTAKE.instant && connected && (*/}
-        {/*  <DataTableRow title="Instant unstake fee">0.3%</DataTableRow>*/}
-        {/*)}*/}
 
         {typeUnstake === TYPE_UNSTAKE.delayed && connected && (
           <InfoPanel>

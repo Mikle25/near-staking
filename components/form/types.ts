@@ -20,6 +20,7 @@ export type FormInfoProps = Component<
     isAccountRegistered?: boolean;
     typeUnstake?: string;
     balance?: string;
+    isInvestor?: boolean;
   }
 >;
 

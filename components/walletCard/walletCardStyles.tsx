@@ -3,8 +3,8 @@ import { Block } from '@lidofinance/lido-ui';
 
 export const WalletCardStyle = styled(Block)`
   margin-bottom: ${({ theme }) => -theme.borderRadiusesMap.xl}px;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.6), rgba(50, 137, 194, 0.7)),
-    linear-gradient(rgba(50, 137, 194, 0.7), rgba(53, 42, 173, 0.9) 90%);
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.1), rgba(50, 137, 194, 0.9)),
+    linear-gradient(rgba(50, 137, 194, 0.9), rgba(53, 42, 173, 0.8) 100%);
 
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;

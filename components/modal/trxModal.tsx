@@ -1,10 +1,10 @@
 import { Modal, Success, Text, Link } from '@lidofinance/lido-ui';
-import { useEffect, useState } from 'react';
-import Router, { useRouter } from 'next/router';
-import { ModalContent, ModalRespStatus } from './form/FormStyles';
+import { memo, useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+import { ModalContent, ModalRespStatus } from '../form/FormStyles';
 import useExplorerNear from 'hooks/useExplorerNear';
 
-const TrxModal = (): JSX.Element => {
+const TrxModal = memo((): JSX.Element => {
   const [isOpen, setOpen] = useState(false);
   const [link, setLink] = useState('');
   const { generateLink } = useExplorerNear();
@@ -25,7 +25,7 @@ const TrxModal = (): JSX.Element => {
       open={isOpen}
       onClose={() => {
         setOpen(false);
-        Router.push('');
+        router.replace(router.pathname, undefined, { shallow: true });
       }}
     >
       <ModalContent>
@@ -39,6 +39,8 @@ const TrxModal = (): JSX.Element => {
       </ModalContent>
     </Modal>
   );
-};
+});
+
+TrxModal.displayName = 'TrxModal';
 
 export default TrxModal;

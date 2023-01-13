@@ -21,7 +21,6 @@ import {
 import { useInvestments } from '../../providers/investments';
 import useTimer from '../../hooks/useTimer';
 import useContractMethods from '../../hooks/useContractMethods';
-// import { utils } from 'near-api-js';
 
 const Wallet: WalletComponent = (props) => {
   const { accountId, loading, balanceNear, statsAccStakeUnstake } =
@@ -33,10 +32,9 @@ const Wallet: WalletComponent = (props) => {
 
   const claim = async () => {
     try {
-      const a = await functionCall({ methodName: 'take_delayed_withdrawal' });
-      console.log(a);
+      await functionCall({ methodName: 'take_delayed_withdrawal' });
     } catch (e) {
-      console.log(e);
+      console.error(e);
     }
   };
 
@@ -90,7 +88,7 @@ const Wallet: WalletComponent = (props) => {
 
         <WalletDirection direction="column">
           <Text size="xs" style={{ color: '#fff' }}>
-            APY
+            APR
           </Text>
           <Text
             as="span"
@@ -170,11 +168,6 @@ const Wallet: WalletComponent = (props) => {
               )}
             </WalletDirection>
           </WalletCardRow>
-
-          {/*<InfoPanel>*/}
-          {/*  Your stake will take &#8776;4 days (8 epochs) to completely*/}
-          {/*  deactivate upon Unstaking.*/}
-          {/*</InfoPanel>*/}
         </>
       )}
     </WalletCard>

@@ -6,10 +6,14 @@ export interface IEpoch {
 export interface IBalanceStaked {
   base_account_balance: {
     classic_near_balance: string;
+    classic_near_balance_token_coverage: string;
     common_near_balance: string;
     token_balance: string;
-  };
-  investment_account_balance: string | null;
+  } | null;
+  investment_account_balance: {
+    near_balance: string;
+    near_balance_token_coverage: string;
+  } | null;
 }
 
 export interface IStorageStakingPrice {

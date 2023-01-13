@@ -39,8 +39,6 @@ module.exports = {
   publicRuntimeConfig: {
     networkChain,
     apiStats,
-    // defaultChain,
-    // supportedChains,
     contractId,
   },
 };

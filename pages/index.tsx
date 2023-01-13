@@ -12,7 +12,10 @@ interface HomeProps {
 }
 
 const Home: FC<HomeProps> = ({ faqList }) => (
-  <Layout title="Stake Near" subtitle="Develop Lido Apps without hassle">
+  <Layout
+    title="Stake Near"
+    subtitle="Stake Near and receive stNear while staking."
+  >
     <Head>
       <title>Stake | Lido</title>
     </Head>

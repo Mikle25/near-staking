@@ -10,8 +10,8 @@ import {
 import { useConnection } from './connect';
 import useContractMethods from '../hooks/useContractMethods';
 import InvestmentsProvider from './investments';
-import { utils } from 'near-api-js';
-import { ERRORS, handleError } from 'utils';
+import { utils, keyStores } from 'near-api-js';
+import { handleError } from 'utils';
 import { IEpoch, IFullStatsAcc } from 'types/methodsContract';
 import { toast } from 'react-toastify';
 import { availableBalance } from 'utils/helpers';
@@ -27,8 +27,12 @@ interface InitialState {
     balanceStaked: {
       totalToken: string;
       totalNear: string;
-      staked: string;
-      investments: string;
+      stakedNear: string;
+      stakedToken: string;
+      investments: {
+        near: string;
+        token: string;
+      };
     };
     managementFund: {
       unstakedBalance: string;
@@ -71,8 +75,12 @@ const initialState = {
     balanceStaked: {
       totalToken: '0',
       totalNear: '0',
-      staked: '0',
-      investments: '0',
+      stakedNear: '0',
+      stakedToken: '0',
+      investments: {
+        near: '0',
+        token: '0',
+      },
     },
     managementFund: {
       unstakedBalance: '0',
@@ -129,7 +137,7 @@ const AccountProvider: FC = ({ children }) => {
     const { walletConnection } = await initialNear();
 
     walletConnection.signOut();
-    window.localStorage.clear();
+    await new keyStores.BrowserLocalStorageKeyStore().clear();
 
     setAccountId('');
     setConnected(walletConnection.isSignedIn());
@@ -138,8 +146,12 @@ const AccountProvider: FC = ({ children }) => {
       balanceStaked: {
         totalToken: '0',
         totalNear: '0',
-        staked: '0',
-        investments: '0',
+        stakedNear: '0',
+        stakedToken: '0',
+        investments: {
+          near: '0',
+          token: '0',
+        },
       },
       managementFund: {
         unstakedBalance: '0',
@@ -183,8 +195,6 @@ const AccountProvider: FC = ({ children }) => {
   const accStats = useCallback(async () => {
     const { walletConnection } = await initialNear();
 
-    await checkEpochSynchronized(ERRORS.epochSynchronized);
-
     try {
       setLoading(true);
 
@@ -215,15 +225,28 @@ const AccountProvider: FC = ({ children }) => {
                   .common_near_balance
               : '0',
           ),
-          staked: utils.format.formatNearAmount(
+          stakedNear: utils.format.formatNearAmount(
             fullStatsAcc.account_balance.base_account_balance !== null
               ? fullStatsAcc.account_balance.base_account_balance
                   .classic_near_balance
               : '0',
           ),
-          investments: utils.format.formatNearAmount(
-            fullStatsAcc.account_balance?.investment_account_balance ?? '0',
+          stakedToken: utils.format.formatNearAmount(
+            fullStatsAcc.account_balance.base_account_balance !== null
+              ? fullStatsAcc.account_balance.base_account_balance
+                  .classic_near_balance_token_coverage
+              : '0',
           ),
+          investments: {
+            near: utils.format.formatNearAmount(
+              fullStatsAcc.account_balance?.investment_account_balance
+                ?.near_balance ?? '0',
+            ),
+            token: utils.format.formatNearAmount(
+              fullStatsAcc.account_balance?.investment_account_balance
+                ?.near_balance_token_coverage ?? '0',
+            ),
+          },
         },
         managementFund: {
           unstakedBalance: utils.format.formatNearAmount(
@@ -250,7 +273,6 @@ const AccountProvider: FC = ({ children }) => {
             fullStatsAcc.full.storage_staking_price
               ?.per_fungible_token_account ?? '0',
           ),
-          // storageInvesterAcc: utils.format.formatNearAmount(fullStatsAcc.full.storage_staking_price)
         },
         delayedWithdrawalDetails: {
           epoch:
@@ -284,7 +306,7 @@ const AccountProvider: FC = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  }, [checkEpochSynchronized, functionView, initialNear]);
+  }, [functionView, initialNear]);
 
   useEffect(() => {
     (async () => {

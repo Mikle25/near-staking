@@ -1,19 +1,34 @@
+import { toast } from 'react-toastify';
+
 export const ERRORS = {
   epochSynchronizedTrx:
     'The transaction cannot be performed right now due to the epoch changing process. Please try again in a few minutes.',
-  epochSynchronized: 'Epoch should be in synchronized state.',
+  // epochSynchronized: 'Epoch should be in synchronized state.',
 };
 
+const typeError = ['panic_msg'];
+
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-export const handleError = (error: unknown) => {
-  // const er = error.message.match(/^\w[^\n+]+./);
+export const handleError = (e: unknown) => {
+  const error = e as string;
 
-  // const format = er[0].match(/{[^\n]+}/g).toString();
-  // const pars = JSON.parse(format);
-  // console.log(JSON.parse(error.message.replace(/[^\n+]*.\)./, '')).error);
+  const findTypeError = typeError.find((e) => {
+    return error.toString().includes(e);
+  });
 
-  // return ToastError(
-  //   JSON.parse(error.message.replace(/^\w[^\n+]+./g, '')?.toString()).error,
-  // );
-  console.error(error);
+  if (findTypeError) {
+    const reg = new RegExp(`${findTypeError}: "[^"]*"`, 'g');
+    const result: Array<string> | null = error.toString().match(reg);
+
+    if (result !== null) {
+      const parsError = result
+        .toString()
+        .replace(`${findTypeError}: `, '')
+        .replace(/"/g, '');
+      toast.error(parsError);
+      console.error(error);
+    }
+  } else {
+    console.error(error);
+  }
 };

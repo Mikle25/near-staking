@@ -1,7 +1,6 @@
 import { FC } from 'react';
-
 import ModalProvider from './modals';
-import ThemeProvider, { ThemeName } from './theme';
+import ThemeProvider from './theme';
 import { WalletConnectProvider } from './connect';
 import AccountProvider from './account';
 import { EnvConfig } from '../types';
@@ -9,20 +8,10 @@ import { StatisticProvider } from './stats';
 
 type Props = {
   config: EnvConfig;
-  cookiesAutoThemeScheme?: ThemeName;
-  cookiesManualThemeScheme?: ThemeName;
 };
 
-const Providers: FC<Props> = ({
-  cookiesAutoThemeScheme,
-  cookiesManualThemeScheme,
-  config,
-  children,
-}) => (
-  <ThemeProvider
-    cookiesAutoThemeScheme={cookiesAutoThemeScheme}
-    cookiesManualThemeScheme={cookiesManualThemeScheme}
-  >
+const Providers: FC<Props> = ({ config, children }) => (
+  <ThemeProvider>
     {/*{typeof window !== 'undefined' ? (*/}
     {/*  <WalletConnectProvider config={config}>*/}
     {/*    <StatisticProvider config={config}>*/}

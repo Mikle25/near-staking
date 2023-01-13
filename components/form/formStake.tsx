@@ -80,9 +80,12 @@ export const FormStake: FormProps = ({ typeForm }) => {
   };
 
   const schema = yup
-    .number()
-    .typeError('Amount must be a number')
-    .min(1, 'Amount must be greater than or equal 1 NEAR');
+    .string()
+    .test(
+      'min',
+      'Amount must be greater than or equal 1 NEAR',
+      (amount) => Number(amount) >= 1,
+    );
 
   const { values, errors, handleChange, handleSubmit, setValues, isValid } =
     useInput({

@@ -6,7 +6,7 @@ interface UseInputProps extends FormikConfig<FormikValues> {
   walletConnected: boolean;
   checked?: boolean;
   validator?: string;
-  schema: yup.NumberSchema;
+  schema: yup.StringSchema;
 }
 
 export const useInput = (props: UseInputProps): FormikValues => {
@@ -14,7 +14,7 @@ export const useInput = (props: UseInputProps): FormikValues => {
 
   const validationSchema = yup.object().shape({
     amount: yup
-      .number()
+      .string()
       .test(
         'walletConnected',
         'Please connect your wallet',
@@ -24,6 +24,9 @@ export const useInput = (props: UseInputProps): FormikValues => {
         checked ? !!validator : true,
       )
       .required('Amount is required')
+      .test('number', 'Amount must be a number', (amount) =>
+        isFinite(Number(amount)),
+      )
       .test(
         'notNegative',
         'Amount must be positive',
@@ -34,8 +37,15 @@ export const useInput = (props: UseInputProps): FormikValues => {
         'Amount must be greater than zero',
         (amount) => !!Number(amount),
       )
+      .test('decimal', 'Amount must not exceed 24 decimals', (amount) => {
+        return /^(\d*\.)?\d{1,24}$/.test(String(amount));
+      })
       .concat(schema)
-      .max(Number(balance), `Amount must be less than or equal: ${balance}`),
+      .test(
+        'max',
+        `Amount must be less than or equal: ${balance}`,
+        (amount) => Number(amount) <= Number(balance),
+      ),
   });
 
   return useFormik({

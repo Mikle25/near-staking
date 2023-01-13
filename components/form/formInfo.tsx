@@ -15,6 +15,7 @@ const FormInfo: FormInfoProps = (props) => {
     children,
     typeUnstake,
     balance,
+    isInvestor,
   } = props;
   const { isRate, accStorageInfo } = useExchangeRate(typeForm);
 
@@ -30,6 +31,8 @@ const FormInfo: FormInfoProps = (props) => {
                 +amount * isRate * accStorageInfo.instantPercent
             : +amount * isRate -
                 +amount * isRate * accStorageInfo.instantPercent;
+        } else if (typeUnstake === TYPE_UNSTAKE.delayed && isInvestor) {
+          return +amount * isRate;
         } else {
           return +amount === Number(balance)
             ? +amount * isRate + Number(accStorageInfo.accStoragePrice)
@@ -39,9 +42,11 @@ const FormInfo: FormInfoProps = (props) => {
         return 0;
     }
   }, [
-    accStorageInfo,
+    accStorageInfo.accStoragePrice,
+    accStorageInfo.instantPercent,
     amount,
     balance,
+    isInvestor,
     isRate,
     storagePrice,
     typeForm,
